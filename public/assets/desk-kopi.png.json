@@ -1,0 +1,5 @@
+{
+  "source": "Built-in image_gen edit",
+  "prompt": "Edit this exact portfolio desk image. Preserve the image dimensions, camera, wood surface, lighting, every object position, laptop, notebook, resume paper, corkboard, softball/bat, and business card. Change ONLY the coffee cup on the far left at approximately x4%, y36%: replace the hot coffee mug with a tall clear glass of Singaporean iced kopi C (coffee with evaporated milk), light brown milky coffee with visible ice cubes, condensation, and a slim straw. It should look like Kopi C Peng Siu Dai served in a kopitiam glass. Keep it in the same location, filling a similarly small area, fully visible as much as the original. No text or labels. Everything else must remain unchanged. This remains a fictional illustrative desk asset.",
+  "reference": "desk.png"
+}

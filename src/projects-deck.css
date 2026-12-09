@@ -1,0 +1,830 @@
+/* ==========================================================================
+   GLOBAL CUSTOM SCROLLBARS (SEAMLESS) & CUSTOM MOUSE CURSOR
+   ========================================================================== */
+
+/* Seamless modern scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(65, 80, 58, 0.25) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(65, 80, 58, 0.22);
+  border-radius: 999px;
+  transition: background-color 200ms ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(65, 80, 58, 0.45);
+}
+
+/* Custom Cursor */
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor *,
+  body.has-custom-cursor *::before,
+  body.has-custom-cursor *::after {
+    cursor: none !important;
+  }
+}
+
+.custom-cursor-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999999;
+}
+
+.custom-cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  pointer-events: none;
+  will-change: transform;
+  transform: translate(-50%, -50%);
+  transition: width 150ms ease, height 150ms ease, opacity 150ms ease;
+}
+
+.custom-cursor-dot.is-hovering {
+  width: 5px;
+  height: 5px;
+  opacity: 0.85;
+}
+
+.custom-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate(-50%, -50%);
+}
+
+.ring-inner-visual {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1.5px solid rgba(56, 82, 60, 0.45);
+  background: rgba(56, 82, 60, 0.03);
+  transform-origin: center center;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 200ms ease,
+              background-color 200ms ease;
+}
+
+.custom-cursor-ring.is-hovering .ring-inner-visual {
+  transform: scale(1.48);
+  border-color: rgba(56, 82, 60, 0.75);
+  background: rgba(56, 82, 60, 0.12);
+}
+
+.custom-cursor-ring.is-clicking .ring-inner-visual {
+  transform: scale(0.85);
+}
+
+/* ==========================================================================
+   PORTRAIT (CRISP, BIGGER, CENTERED) & PIN-SHARP TEXT BUBBLES
+   ========================================================================== */
+
+.intro {
+  height: calc(100svh - var(--site-header-height, 91px));
+  min-height: calc(100svh - var(--site-header-height, 91px));
+  max-height: calc(100svh - var(--site-header-height, 91px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 40px;
+  padding-block: clamp(10px, 2.5vh, 32px);
+  position: relative;
+  z-index: 2;
+  overflow: visible;
+  box-sizing: border-box;
+  transition: padding 350ms ease;
+}
+
+.intro-copy {
+  max-width: 520px;
+}
+
+/* Bigger personal photo, centered balance */
+.portrait {
+  position: relative;
+  flex-shrink: 0;
+  text-align: center;
+  transform: rotate(1.5deg);
+  margin: 0 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: margin 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.portrait-photo-frame {
+  position: relative;
+  display: inline-block;
+  border-radius: 50%;
+  padding: 8px;
+  background: linear-gradient(135deg, #eaece0 0%, #d8ded0 100%);
+  box-shadow: 0 18px 45px rgba(35, 43, 33, 0.18), 0 5px 12px rgba(35, 43, 33, 0.09);
+  cursor: pointer;
+  will-change: transform, box-shadow;
+  /* transition is set in styles.css to combine resize + hover */
+}
+
+.portrait-photo-frame:hover {
+  transform: scale(1.08) rotate(-3.5deg);
+  box-shadow: 0 28px 65px rgba(35, 43, 33, 0.28), 0 8px 20px rgba(35, 43, 33, 0.15);
+}
+
+/* Sharp, large photo — dimensions controlled by --portrait-size in styles.css */
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: 50%;
+  display: block;
+  image-rendering: auto;
+  image-rendering: -webkit-optimize-contrast;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+/* Multi-Bubbles Container — fixed overlay that stays visible during scroll */
+.multi-bubbles-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 14;
+}
+
+/* Base anchor shell positioned via RAF in viewport coordinates */
+.floating-3d-bubble {
+  position: fixed;
+  pointer-events: auto;
+  contain: layout style;
+  will-change: left, top;
+  opacity: 1;
+}
+
+/* Smooth interpolation enabled only when window is actively resizing */
+.multi-bubbles-container.is-window-resizing .floating-3d-bubble {
+  transition: left 0.38s cubic-bezier(0.25, 1, 0.5, 1),
+              top 0.38s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* Staggered sway animation settings per bubble */
+.floating-3d-bubble.bubble-index-0 .bubble-sway-motion {
+  animation: bubbleSubpixelSway 4.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  animation-delay: 0s;
+}
+
+.floating-3d-bubble.bubble-index-1 .bubble-sway-motion {
+  animation: bubbleSubpixelSway 5.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  animation-delay: -1.8s;
+}
+
+.floating-3d-bubble.bubble-index-2 .bubble-sway-motion {
+  animation: bubbleSubpixelSway 5.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+  animation-delay: -3.4s;
+}
+
+/* Pure subpixel GPU floating motion — never snaps or steps pixel-by-pixel */
+.bubble-sway-motion {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes bubbleSubpixelSway {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-0.35deg);
+  }
+  50% {
+    transform: translate3d(0, -6.5px, 0) rotate(0.45deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.35deg);
+  }
+}
+
+/* ==========================================================================
+   BESPOKE BUBBLE SURFACE & FLUID DIALOGUE TYPOGRAPHY
+   - Fully dynamic resizing based on viewport size
+   - Grounded warm palette (warm neutral #fdfbf7, soft charcoal #242820, muted olive #38523c)
+   - Zero "card-in-a-card" bloat: breathable whitespace, subtle tonal border, delicate elevation
+   - Asymmetric corner radii anchored toward speaker
+   - Humanist typography (DM Sans), comfortable line-height (1.45–1.48), tight tracking (-0.01em)
+   ========================================================================== */
+
+:root {
+  --bubble-bg: #fdfcf9;
+  --bubble-border: rgba(188, 196, 178, 0.75);
+  --bubble-ink: #242820;
+  --bubble-muted: #606757;
+  --bubble-accent: #38523c;
+
+  /* RESPONSIVE BUBBLE DIMENSIONS & TYPOGRAPHY */
+  /* Lower limits preserved; upper bounds reduced by 30% for balanced composition */
+  --bubble-min-width: clamp(140px, 10vw + 20px, 266px);
+  --bubble-max-width: clamp(180px, 14vw + 30px, 365px);
+  --bubble-padding-v: clamp(8px, 0.7vw + 0.2vh, 18px);
+  --bubble-padding-h: clamp(12px, 1.0vw + 0.3vh, 25px);
+  --bubble-border-radius: clamp(12px, 0.9vw, 17px);
+
+  /* Typography: comfortable human scaling, upper bounds reduced by 30% */
+  --bubble-tag-size: clamp(9px, 0.55vw + 0.15vh, 12.5px);
+  --bubble-title-size: clamp(11.5px, 0.85vw + 0.25vh, 18.2px);
+  --bubble-subtitle-size: clamp(10px, 0.7vw + 0.2vh, 15.4px);
+  --bubble-tag-dot-size: clamp(4px, 0.25vw, 5.5px);
+  --bubble-arrow-w: clamp(10px, 0.5vw + 2px, 11.5px);
+  --bubble-arrow-h: clamp(16px, 0.8vw + 3px, 17.5px);
+}
+
+.bubble-sway-motion.sway-paused {
+  animation-play-state: paused;
+}
+
+.bubble-surface {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  min-width: var(--bubble-min-width);
+  max-width: var(--bubble-max-width);
+  padding: var(--bubble-padding-v) var(--bubble-padding-h);
+  background: var(--bubble-bg);
+  border: 1px solid var(--bubble-border);
+  border-radius: var(--bubble-border-radius);
+  box-shadow:
+    0 4px 18px -2px rgba(38, 48, 32, 0.07),
+    0 1px 3px rgba(38, 48, 32, 0.04);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  outline: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1),
+              box-shadow 180ms ease,
+              border-color 180ms ease,
+              border-radius 240ms ease,
+              min-width 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+              max-width 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+              padding 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.bubble-surface:active,
+.bubble-surface.is-dragging {
+  cursor: grabbing;
+}
+
+.bubble-surface.is-dragging {
+  transform: scale(1.035);
+  box-shadow:
+    0 14px 34px -4px rgba(38, 48, 32, 0.16),
+    0 4px 10px rgba(38, 48, 32, 0.08);
+  border-color: rgba(142, 158, 128, 1);
+  z-index: 30;
+}
+
+.bubble-surface:hover:not(.is-dragging) {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow:
+    0 8px 24px -2px rgba(38, 48, 32, 0.11),
+    0 2px 6px rgba(38, 48, 32, 0.06);
+  border-color: rgba(162, 174, 150, 0.95);
+}
+
+/* Dialogue content structure — clean alignment & whitespace */
+.bubble-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.bubble-sender-row {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(4px, 0.4vw, 8px);
+  margin-bottom: 4px;
+}
+
+.bubble-tag-dot {
+  width: var(--bubble-tag-dot-size);
+  height: var(--bubble-tag-dot-size);
+  border-radius: 50%;
+  background: var(--bubble-accent);
+  opacity: 0.85;
+  flex-shrink: 0;
+  transition: width 0.35s ease, height 0.35s ease;
+}
+
+.bubble-tag-label {
+  font-family: var(--body);
+  font-size: var(--bubble-tag-size);
+  font-weight: 600;
+  color: var(--bubble-accent);
+  letter-spacing: -0.01em;
+  line-height: 1.45;
+  transition: font-size 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.bubble-title {
+  font-family: var(--body);
+  font-size: var(--bubble-title-size);
+  font-weight: 600;
+  color: var(--bubble-ink);
+  line-height: 1.42;
+  letter-spacing: -0.015em;
+  margin: 0;
+  transition: font-size 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.bubble-subtitle {
+  font-family: var(--body);
+  font-size: var(--bubble-subtitle-size);
+  font-weight: 400;
+  color: var(--bubble-muted);
+  line-height: 1.48;
+  letter-spacing: -0.01em;
+  margin-top: 3px;
+  margin-bottom: 0;
+  transition: font-size 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* ==========================================================================
+   DYNAMIC SEAMLESS ARROW HEADS (ORGANIC CURVED SPEECH TAIL)
+   ========================================================================== */
+
+.straight-arrow-wrap {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.2s ease, top 0.12s ease, left 0.12s ease;
+}
+
+.straight-arrow-wrap.arrow-on-right {
+  right: calc(-1 * var(--bubble-arrow-w) + 2px);
+  left: auto;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.straight-arrow-wrap.arrow-on-left {
+  left: calc(-1 * var(--bubble-arrow-w) + 2px);
+  right: auto;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.straight-arrow-wrap.arrow-on-top {
+  top: calc(-1 * var(--bubble-arrow-w) + 2px);
+  bottom: auto;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.straight-arrow-wrap.arrow-on-bottom {
+  bottom: calc(-1 * var(--bubble-arrow-w) + 2px);
+  top: auto;
+  right: auto;
+  transform: translateX(-50%);
+}
+
+.straight-arrow-wrap .arrow-svg {
+  display: none;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px rgba(35, 45, 30, 0.04));
+  transition: transform 0.12s cubic-bezier(0.25, 1, 0.5, 1);
+  width: var(--bubble-arrow-w);
+  height: var(--bubble-arrow-h);
+}
+
+.straight-arrow-wrap.arrow-on-bottom .arrow-svg-bottom,
+.straight-arrow-wrap.arrow-on-top .arrow-svg-top {
+  width: var(--bubble-arrow-h);
+  height: var(--bubble-arrow-w);
+}
+
+.straight-arrow-wrap .arrow-fill {
+  fill: var(--bubble-bg);
+}
+
+.straight-arrow-wrap .arrow-outline {
+  stroke: var(--bubble-border);
+  transition: stroke 180ms ease;
+}
+
+.bubble-surface:hover .straight-arrow-wrap .arrow-outline,
+.bubble-surface.is-dragging .straight-arrow-wrap .arrow-outline {
+  stroke: rgba(162, 174, 150, 0.95);
+}
+
+.straight-arrow-wrap.arrow-on-right .arrow-svg-right {
+  display: block;
+  transform-origin: 0px 8px;
+}
+
+.straight-arrow-wrap.arrow-on-left .arrow-svg-left {
+  display: block;
+  transform-origin: 10px 8px;
+}
+
+.straight-arrow-wrap.arrow-on-bottom .arrow-svg-bottom {
+  display: block;
+  transform-origin: 8px 0px;
+}
+
+.straight-arrow-wrap.arrow-on-top .arrow-svg-top {
+  display: block;
+  transform-origin: 8px 10px;
+}
+
+/* Floating emoji user feedback */
+.bubble-floating-emoji {
+  position: absolute;
+  pointer-events: none;
+  font-size: 19px;
+  animation: emojiFloatPop 800ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  z-index: 25;
+  user-select: none;
+}
+
+@keyframes emojiFloatPop {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) translateY(0); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.25) translateY(-22px) rotate(-6deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.85) translateY(-44px) rotate(8deg); }
+}
+
+/* ==========================================================================
+   RESPONSIVE WINDOW WIDTH BEHAVIOR
+   ========================================================================== */
+
+@media (max-width: 1040px) {
+  .intro {
+    flex-direction: column;
+    padding-block: 80px 60px;
+    gap: 36px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .intro-copy {
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .intro-role {
+    justify-content: center;
+  }
+
+  .intro-scroll {
+    justify-content: center;
+  }
+
+  .portrait {
+    margin: 20px auto;
+    order: -1; /* photo on top in vertical */
+  }
+
+  /* Bubble positions are computed by JS — no static overrides needed */
+
+
+}
+
+@media (max-width: 768px) {
+  .intro {
+    padding-block: 60px 50px;
+    gap: 28px;
+  }
+
+  .bubble-surface {
+    min-width: 160px;
+    max-width: calc(100vw - 32px);
+    padding: 10px 14px;
+  }
+
+  /* Bubble positions are computed by JS — no static overrides needed */
+
+
+}
+
+/* ==========================================================================
+   INTER-SECTION V-ARROW CONTROLS & FULL-SCREEN SECTION LAYOUT
+   ========================================================================== */
+
+:root {
+  --site-header-height: clamp(64px, 5.5vw + 16px, 92px);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --site-header-height: 68px;
+  }
+}
+
+/* Site header stays flex-shrink: 0 */
+.site-header {
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* Full-screen portfolio sections */
+.portfolio-section {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  box-sizing: border-box;
+  padding-block: clamp(40px, 8vh, 80px);
+  scroll-margin-top: 0px;
+}
+
+/* ==========================================================================
+   UNIFIED VERTICAL SECTION NAVIGATOR (SEAMLESS DYNAMICALLY RESIZING DOT RAIL)
+   ========================================================================== */
+
+.section-nav-rail {
+  position: fixed;
+  top: 50%;
+  right: clamp(8px, 1.3vw, 24px);
+  transform: translateY(-50%);
+  z-index: 10005;
+  pointer-events: auto;
+  opacity: 0.42;
+  transition: opacity 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+              right 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+  user-select: none;
+}
+
+/* More obvious on hover or click with user feedback */
+.section-nav-rail:hover,
+.section-nav-rail.is-expanded,
+.section-nav-rail:focus-within {
+  opacity: 1;
+}
+
+/* Seamlessly resizing pill container: min increased by 10%, max increased by 75% */
+.section-nav-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4.4px, 0.18vw + 3.6px, 7px);
+  width: clamp(18px, 0.8vw + 14px, 31.5px);
+  padding: clamp(5.5px, 0.22vw + 4.5px, 9px) clamp(2.2px, 0.1vw + 1.8px, 4px);
+  border-radius: clamp(14px, 0.4vw + 12px, 20px);
+  box-sizing: border-box;
+  /* Slow-in slow-out seamless transitions across all states */
+  transition: background-color 0.65s cubic-bezier(0.25, 1, 0.5, 1),
+              border-color 0.65s cubic-bezier(0.25, 1, 0.5, 1),
+              box-shadow 0.65s cubic-bezier(0.25, 1, 0.5, 1),
+              width 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+              padding 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+              border-radius 0.45s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* At rest: border is completely invisible, box-shadow is none, blends 100% seamlessly into paper background */
+.section-nav-shell[data-theme="paper"] {
+  background-color: var(--paper, #ede7d6);
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+/* At rest: border is completely invisible, box-shadow is none, blends 100% seamlessly into 3D room background */
+.section-nav-shell[data-theme="room"] {
+  background-color: #d2c9bb;
+  border: 1px solid transparent;
+  box-shadow: none;
+}
+
+/* On hover / expansion: subtle refined elevation and border fade in */
+.section-nav-rail:hover .section-nav-shell[data-theme="paper"],
+.section-nav-rail.is-expanded .section-nav-shell[data-theme="paper"] {
+  background-color: #f7f3e8;
+  border-color: rgba(66, 61, 50, 0.16);
+  box-shadow: 0 6px 20px rgba(45, 40, 30, 0.12);
+}
+
+.section-nav-rail:hover .section-nav-shell[data-theme="room"],
+.section-nav-rail.is-expanded .section-nav-shell[data-theme="room"] {
+  background-color: #ded5c7;
+  border-color: rgba(56, 53, 43, 0.20);
+  box-shadow: 0 6px 20px rgba(45, 40, 30, 0.15);
+}
+
+/* Dynamically resizing Up / Down Arrow buttons */
+.section-nav-arrow {
+  position: relative;
+  width: clamp(15.5px, 0.55vw + 13px, 24.5px);
+  height: clamp(15.5px, 0.55vw + 13px, 24.5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--ink, #292d25);
+  border-radius: 50%;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1),
+              color 0.25s ease,
+              background-color 0.25s ease,
+              opacity 0.25s ease;
+}
+
+.section-nav-arrow:disabled {
+  opacity: 0.15;
+  cursor: default;
+  pointer-events: none;
+}
+
+.section-nav-arrow:not(:disabled):hover {
+  color: var(--green, #2d4933);
+  background: rgba(56, 82, 60, 0.12);
+}
+
+.section-nav-arrow--up:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.section-nav-arrow--down:not(:disabled):hover {
+  transform: translateY(2px);
+}
+
+.section-nav-arrow:active {
+  transform: scale(0.85);
+}
+
+.section-nav-icon {
+  width: clamp(10px, 0.35vw + 8.5px, 15.75px);
+  height: clamp(10px, 0.35vw + 8.5px, 15.75px);
+}
+
+/* Dynamically resizing middle dots track */
+.section-nav-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(4px, 0.18vw + 3.2px, 7px);
+  padding: clamp(2px, 0.1vw + 1.5px, 4px) 0;
+}
+
+/* Individual section dot button */
+.section-nav-dot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(15.5px, 0.55vw + 13px, 24.5px);
+  height: clamp(11px, 0.4vw + 9.5px, 17.5px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+/* Dynamically resizing Dot pip visual */
+.section-nav-pip {
+  display: block;
+  width: clamp(3.3px, 0.12vw + 2.8px, 5.25px);
+  height: clamp(3.3px, 0.12vw + 2.8px, 5.25px);
+  border-radius: 50%;
+  background: rgba(66, 61, 50, 0.35);
+  transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+              background-color 0.35s ease,
+              width 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+              height 0.35s cubic-bezier(0.25, 1, 0.5, 1),
+              border-radius 0.35s ease,
+              box-shadow 0.35s ease;
+}
+
+/* Hover dot pip */
+.section-nav-dot:hover .section-nav-pip {
+  background: var(--green, #2d4933);
+  transform: scale(1.4);
+}
+
+/* Active section highlight: sleek elongated pill */
+.section-nav-dot.is-active .section-nav-pip {
+  width: clamp(3.85px, 0.14vw + 3.2px, 6.1px);
+  height: clamp(13.2px, 0.48vw + 11.2px, 21px);
+  border-radius: clamp(2px, 0.1vw + 1.6px, 3.5px);
+  background: var(--green, #2d4933);
+  box-shadow: 0 1px 4px rgba(45, 73, 51, 0.3);
+  transform: scale(1);
+}
+
+/* Click feedback pulse */
+.section-nav-rail.is-clicked .section-nav-dot.is-active .section-nav-pip {
+  transform: scale(1.25);
+  box-shadow: 0 0 8px rgba(45, 73, 51, 0.45);
+}
+
+/* ==========================================================================
+   CUSTOM RESPONSE TABS (HOVER REVEAL WITH SAME OPTION DESCRIPTION)
+   ========================================================================== */
+
+.section-nav-tab {
+  position: absolute;
+  right: calc(100% + clamp(8px, 0.3vw + 7px, 13px));
+  top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(6px, 0.2vw + 5px, 9px);
+  padding: clamp(4.4px, 0.16vw + 3.6px, 7px) clamp(9px, 0.35vw + 7.5px, 15px);
+  border-radius: clamp(6px, 0.15vw + 5.5px, 9px);
+  background: #20271e;
+  color: #f7f2e7;
+  font-family: var(--body, sans-serif);
+  font-size: clamp(11px, 0.15vw + 10px, 14px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 4px 16px rgba(18, 26, 17, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: opacity 0.32s cubic-bezier(0.25, 1, 0.5, 1),
+              transform 0.32s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 10010;
+}
+
+.section-nav-tab::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-width: 4px;
+  border-style: solid;
+  border-color: transparent transparent transparent #20271e;
+}
+
+.section-nav-tab-idx {
+  font-size: clamp(9px, 0.12vw + 8.5px, 11px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #9cb391;
+  background: rgba(156, 179, 145, 0.15);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.section-nav-tab-label {
+  line-height: 1.2;
+}
+
+/* Reveal response tab on hover */
+.section-nav-arrow:hover .section-nav-tab,
+.section-nav-dot:hover .section-nav-tab {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (max-width: 640px) {
+  .section-nav-rail {
+    right: 5px;
+  }
+  .section-nav-tab {
+    display: none; /* Hide floating text tabs on mobile to avoid covering viewport content */
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .floating-3d-bubble,
+  .custom-cursor-layer,
+  .project-showcase * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "_instructions": "Edit text and note below to change the website copy. Add more named entries under facts for future placements. Each placement uses its entry by name (the kopi sign uses kopi). Changes appear in development immediately; rebuild and publish to update the live website.",
+  "facts": {
+    "kopi": {
+      "text": "My current favorite drink: Kopi C Peng Siu Dai",
+      "note": "You found my daily fuel."
+    }
+  }
+}

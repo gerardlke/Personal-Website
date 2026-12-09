@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T02:46:37.218096Z",
+  "title": "Design System: Gerard's portfolio",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Cream paper",
+        "tonalRamp": [
+          "oklch(15% 0.00371 91.52)",
+          "oklch(27% 0.00804 91.52)",
+          "oklch(39% 0.01113 91.52)",
+          "oklch(51% 0.01237 91.52)",
+          "oklch(63% 0.01237 91.52)",
+          "oklch(75% 0.00989 91.52)",
+          "oklch(87% 0.00618 91.52)",
+          "oklch(95% 0.00247 91.52)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Dark ink",
+        "tonalRamp": [
+          "oklch(15% 0.00458 129.06)",
+          "oklch(27% 0.00993 129.06)",
+          "oklch(39% 0.01375 129.06)",
+          "oklch(51% 0.01527 129.06)",
+          "oklch(63% 0.01527 129.06)",
+          "oklch(75% 0.01222 129.06)",
+          "oklch(87% 0.00764 129.06)",
+          "oklch(95% 0.00305 129.06)"
+        ]
+      },
+      "green": {
+        "role": "primary",
+        "displayName": "Forest green",
+        "tonalRamp": [
+          "oklch(15% 0.01448 148.69)",
+          "oklch(27% 0.03138 148.69)",
+          "oklch(39% 0.04345 148.69)",
+          "oklch(51% 0.04828 148.69)",
+          "oklch(63% 0.04828 148.69)",
+          "oklch(75% 0.03862 148.69)",
+          "oklch(87% 0.02414 148.69)",
+          "oklch(95% 0.00966 148.69)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Olive gray",
+        "tonalRamp": [
+          "oklch(15% 0.00743 113.09)",
+          "oklch(27% 0.01609 113.09)",
+          "oklch(39% 0.02228 113.09)",
+          "oklch(51% 0.02476 113.09)",
+          "oklch(63% 0.02476 113.09)",
+          "oklch(75% 0.01981 113.09)",
+          "oklch(87% 0.01238 113.09)",
+          "oklch(95% 0.00495 113.09)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Paper divider",
+        "tonalRamp": [
+          "oklch(15% 0.00524 106.75)",
+          "oklch(27% 0.01136 106.75)",
+          "oklch(39% 0.01573 106.75)",
+          "oklch(51% 0.01748 106.75)",
+          "oklch(63% 0.01748 106.75)",
+          "oklch(75% 0.01399 106.75)",
+          "oklch(87% 0.00874 106.75)",
+          "oklch(95% 0.00350 106.75)"
+        ]
+      },
+      "project-green": {
+        "role": "secondary",
+        "displayName": "Project green",
+        "tonalRamp": [
+          "oklch(15% 0.01667 158.39)",
+          "oklch(27% 0.03612 158.39)",
+          "oklch(39% 0.05002 158.39)",
+          "oklch(51% 0.05557 158.39)",
+          "oklch(63% 0.05557 158.39)",
+          "oklch(75% 0.04446 158.39)",
+          "oklch(87% 0.02779 158.39)",
+          "oklch(95% 0.01111 158.39)"
+        ]
+      },
+      "project-blue": {
+        "role": "secondary",
+        "displayName": "Project blue",
+        "tonalRamp": [
+          "oklch(15% 0.01481 235.68)",
+          "oklch(27% 0.03210 235.68)",
+          "oklch(39% 0.04444 235.68)",
+          "oklch(51% 0.04938 235.68)",
+          "oklch(63% 0.04938 235.68)",
+          "oklch(75% 0.03950 235.68)",
+          "oklch(87% 0.02469 235.68)",
+          "oklch(95% 0.00988 235.68)"
+        ]
+      },
+      "project-passion": {
+        "role": "tertiary",
+        "displayName": "Almond draft",
+        "tonalRamp": [
+          "oklch(15% 0.01134 69.91)",
+          "oklch(27% 0.02456 69.91)",
+          "oklch(39% 0.03401 69.91)",
+          "oklch(51% 0.03778 69.91)",
+          "oklch(63% 0.03778 69.91)",
+          "oklch(75% 0.03023 69.91)",
+          "oklch(87% 0.01889 69.91)",
+          "oklch(95% 0.00756 69.91)"
+        ]
+      },
+      "contact-glow": {
+        "role": "neutral",
+        "displayName": "Contact illumination",
+        "tonalRamp": [
+          "oklch(15% 0.01465 90.52)",
+          "oklch(27% 0.03173 90.52)",
+          "oklch(39% 0.04394 90.52)",
+          "oklch(51% 0.04882 90.52)",
+          "oklch(63% 0.04882 90.52)",
+          "oklch(75% 0.03906 90.52)",
+          "oklch(87% 0.02441 90.52)",
+          "oklch(95% 0.00976 90.52)"
+        ]
+      },
+      "contact-mid": {
+        "role": "neutral",
+        "displayName": "Warm contact midtone",
+        "tonalRamp": [
+          "oklch(15% 0.00988 85.48)",
+          "oklch(27% 0.02142 85.48)",
+          "oklch(39% 0.02965 85.48)",
+          "oklch(51% 0.03295 85.48)",
+          "oklch(63% 0.03295 85.48)",
+          "oklch(75% 0.02636 85.48)",
+          "oklch(87% 0.01647 85.48)",
+          "oklch(95% 0.00659 85.48)"
+        ]
+      },
+      "contact-ground": {
+        "role": "neutral",
+        "displayName": "Warm contact ground",
+        "tonalRamp": [
+          "oklch(15% 0.01048 77.52)",
+          "oklch(27% 0.02271 77.52)",
+          "oklch(39% 0.03144 77.52)",
+          "oklch(51% 0.03494 77.52)",
+          "oklch(63% 0.03494 77.52)",
+          "oklch(75% 0.02795 77.52)",
+          "oklch(87% 0.01747 77.52)",
+          "oklch(95% 0.00699 77.52)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Local serif headings; actual size is surface-specific."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading copy and inherited application text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Project actions and tabs."
+      },
+      "skills": {
+        "displayName": "Skills",
+        "purpose": "Container-relative italic project skills footer."
+      }
+    },
+    "shadows": [
+      {
+        "name": "project-rest",
+        "value": "0 10px 22px #292d2515",
+        "purpose": "Floating project face at rest."
+      },
+      {
+        "name": "project-window",
+        "value": "0 16px 38px #292d251a, 0 2px 5px #292d2512",
+        "purpose": "Project window outside full-screen and embedded monitor."
+      },
+      {
+        "name": "contact-paper",
+        "value": "0 24px 35px #49321b38, 0 5px 10px #49321b20",
+        "purpose": "Warm overhead-lit closing contact card."
+      },
+      {
+        "name": "leadership-sign",
+        "value": "8px 20px 38px #29322440",
+        "purpose": "Hanging paper sign depth."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "180ms",
+        "purpose": "Shared color/background/shadow state feedback."
+      },
+      {
+        "name": "project-open",
+        "value": "520ms cubic-bezier(.42,0,.24,1)",
+        "purpose": "Existing selected-card expansion; see ProjectsDeck settle constant."
+      },
+      {
+        "name": "project-close",
+        "value": "380ms cubic-bezier(.42,0,.24,1)",
+        "purpose": "Existing interruptible card return."
+      },
+      {
+        "name": "leadership-emphasis",
+        "value": "550ms cubic-bezier(.65,0,.35,1)",
+        "purpose": "Station emphasis and left-origin underline."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "component-specific",
+        "purpose": "Immediate targets, paused autonomous loops and static fallbacks; preserve recorded gaps."
+      },
+      {
+        "name": "leadership-cruise-clock",
+        "value": "2x takeoff/landing; 3x cruise relative to preceding profile",
+        "purpose": "Shared globe/trail reference clock rates are 2 and 3.6, with smooth phase transitions and simultaneous arrival."
+      },
+      {
+        "name": "leadership-approach",
+        "value": "0.11584 of flight arc",
+        "purpose": "Doubled final arc with an earlier descent, low arc-scaled glide height, slope capture and a flare over its final 22%."
+      },
+      {
+        "name": "leadership-ground-stop",
+        "value": "10-20s",
+        "purpose": "Random initial/arrival minimum shared by both aircraft; a station-selected arrival remains parked until direct exploration releases its latch."
+      },
+      {
+        "name": "leadership-station-lock",
+        "value": "0.035rad direct exploration to release",
+        "purpose": "Station clicks latch the chosen continent. Mouse/touch rotation or arrow keys release it; focus, Home, resize and photo inspection preserve it."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "project-globe-phone-max",
+        "value": "600px"
+      },
+      {
+        "name": "shared-header-max",
+        "value": "640px"
+      },
+      {
+        "name": "contact-card-max",
+        "value": "740px"
+      },
+      {
+        "name": "project-evidence-max",
+        "value": "900px"
+      },
+      {
+        "name": "leadership-type-max",
+        "value": "1000px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Existing shared primary action, with its hover and focus states.",
+      "html": "<button class=\"ds-primary\" type=\"button\">Download résumé</button>",
+      "css": ".ds-primary{font-family:var(--body,'DM Sans',sans-serif);display:inline-flex;align-items:center;justify-content:center;min-height:44px;gap:10px;padding:13px 20px;border:0;border-radius:5px;background:var(--green,#38523c);color:var(--paper,#f4f1e8);font-size:12px;cursor:pointer;transition:background-color 180ms,box-shadow 180ms}.ds-primary:hover{background:#243a2b;box-shadow:0 5px 15px #243a2b25}.ds-primary:focus-visible{outline:3px solid var(--green,#38523c);outline-offset:5px;}.ds-primary:active{translate:0 1px}.ds-primary:disabled{opacity:.35;cursor:not-allowed}"
+    },
+    {
+      "name": "Sandbox action",
+      "kind": "button",
+      "refersTo": "button-action",
+      "description": "Action control from the explicitly labelled local project sandboxes.",
+      "html": "<button class=\"ds-action\" type=\"button\">Inspect sample context</button>",
+      "css": ".ds-action{font-family:var(--body,'DM Sans',sans-serif);display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 14px;border:1px solid var(--line,#dcdccf);border-radius:6px;background:#e8ecdf;color:var(--green,#38523c);font-size:12px;line-height:1.4;cursor:pointer;transition:background-color 180ms,transform 180ms}.ds-action:hover:not(:disabled){background:#dce5d3}.ds-action:focus-visible{outline:2px solid var(--green,#38523c);outline-offset:-3px}.ds-action:active:not(:disabled){transform:translateY(2px)}.ds-action:disabled{opacity:.45;cursor:default}"
+    },
+    {
+      "name": "Circular icon control",
+      "kind": "button",
+      "refersTo": "button-icon",
+      "description": "Existing circular next/previous control with an inline SVG.",
+      "html": "<button class=\"ds-icon\" type=\"button\" aria-label=\"Next milestone\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"/></svg></button>",
+      "css": ".ds-icon{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--paper,#f4f1e8);color:var(--green,#38523c);cursor:pointer;transition:background-color 180ms}.ds-icon:hover:not(:disabled){background:#dde5cd}.ds-icon:focus-visible{outline:3px solid var(--green,#38523c);outline-offset:5px;}.ds-icon:active{translate:0 1px}.ds-icon:disabled{opacity:.35;cursor:not-allowed}"
+    },
+    {
+      "name": "Owner-key field",
+      "kind": "input",
+      "refersTo": "input-owner-key",
+      "description": "The existing analytics password field; blank preview, no submitted value.",
+      "html": "<label class=\"ds-field\">Owner key<input type=\"password\" autocomplete=\"off\" aria-label=\"Owner key\" /></label>",
+      "css": ".ds-field{font-family:var(--body,'DM Sans',sans-serif);display:flex;flex-direction:column;gap:10px;color:var(--ink,#292d25);font-size:12px}.ds-field input{box-sizing:border-box;font-family:var(--body,'DM Sans',sans-serif);width:100%;padding:12px;border:1px solid #899780;border-radius:4px;background:white;color:var(--ink,#292d25)}.ds-field input:focus-visible{outline:3px solid var(--green,#38523c);outline-offset:5px;}.ds-field input:disabled{opacity:.35}"
+    },
+    {
+      "name": "Sample choice",
+      "kind": "chip",
+      "refersTo": "choice-chip",
+      "description": "Selected and unselected sandbox buttons, retaining aria-pressed states.",
+      "html": "<div class=\"ds-choices\" role=\"group\" aria-label=\"Sample choices\"><button type=\"button\" aria-pressed=\"true\">Selected sample</button><button type=\"button\" aria-pressed=\"false\">Another sample</button></div>",
+      "css": ".ds-choices{display:flex;flex-wrap:wrap;gap:6px}.ds-choices button{font-family:var(--body,'DM Sans',sans-serif);display:flex;align-items:center;gap:8px;min-height:44px;padding:9px 12px;border:1px solid var(--line,#dcdccf);border-radius:6px;background:transparent;color:var(--green,#38523c);font-size:12px;text-align:left;cursor:pointer;transition:background-color 180ms,color 180ms}.ds-choices button[aria-pressed=true]{background:var(--green,#38523c);border-color:var(--green,#38523c);color:var(--paper,#f4f1e8)}.ds-choices button:hover:not([aria-pressed=true]){background:#e8ecdf}.ds-choices button:focus-visible{outline:2px solid var(--green,#38523c);outline-offset:-3px}"
+    },
+    {
+      "name": "Floating project face",
+      "kind": "card",
+      "refersTo": "project-card",
+      "description": "Single visual face: category, serif title, summary and ruled italic skills; no simulated motion.",
+      "html": "<button class=\"ds-project\" type=\"button\"><span class=\"ds-category\">Projects</span><strong>Project Onion</strong><span class=\"ds-summary\">Explore the project</span><span class=\"ds-skills\">Project skills</span></button>",
+      "css": ".ds-project{box-sizing:border-box;font-family:var(--body,'DM Sans',sans-serif);display:flex;flex-direction:column;gap:8px;width:220px;min-height:210px;padding:16px;border:0;border-radius:10px;background:var(--project-onion,color-mix(in srgb,rgb(104,143,120) 76%,#f4f1e8));color:var(--ink,#292d25);text-align:left;box-shadow:0 10px 22px #292d2515;cursor:pointer;transition:transform 260ms cubic-bezier(.42,0,.24,1),box-shadow 260ms cubic-bezier(.42,0,.24,1)}.ds-category{font-size:10px;font-weight:500}.ds-project strong{font:400 32px/1.02 var(--display,Georgia,serif);letter-spacing:-.025em}.ds-summary{font-size:12px;line-height:1.35}.ds-skills{margin-top:auto;padding-top:8px;border-top:1px solid #292d2540;font:italic 12px/1.3 var(--project-skills,Georgia,serif)}.ds-project:hover{transform:scale(1.045);box-shadow:0 24px 36px #292d2529}.ds-project:focus-visible{outline:3px solid var(--green,#38523c);outline-offset:5px;}.ds-project:active{transform:scale(.985)}@media(prefers-reduced-motion:reduce){.ds-project{box-sizing:border-box;transition:none}}"
+    },
+    {
+      "name": "Project tabs",
+      "kind": "nav",
+      "refersTo": "project-tab",
+      "description": "Existing project tab styling; this panel sample does not implement React tab switching.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\" aria-label=\"Project views\"><button type=\"button\" role=\"tab\" aria-selected=\"true\">Overview</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Video</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" tabindex=\"-1\">Sandbox</button></div>",
+      "css": ".ds-tabs{display:flex;gap:2px;padding:8px 10px 0;background:#dfe3d8;border-bottom:1px solid var(--line,#dcdccf)}.ds-tabs button{font-family:var(--body,'DM Sans',sans-serif);display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:8px 13px;border:0;border-radius:7px 7px 0 0;background:transparent;color:var(--muted,#626454);font-size:12px;cursor:pointer;transition:background-color 180ms,color 180ms}.ds-tabs button[aria-selected=true]{background:var(--paper,#f4f1e8);color:var(--ink,#292d25)}.ds-tabs button:hover{color:var(--green,#38523c);background:#f4f1e8a6}.ds-tabs button:focus-visible{outline:2px solid var(--green,#38523c);outline-offset:-3px}"
+    },
+    {
+      "name": "Header navigation",
+      "kind": "nav",
+      "refersTo": "header-navigation",
+      "description": "Existing header links with the left-origin hover underline.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Portfolio preview navigation\"><a href=\"#projects\">Projects</a><a href=\"#about\">About</a></nav>",
+      "css": ".ds-nav{display:flex;gap:30px}.ds-nav a{font-family:var(--body,'DM Sans',sans-serif);position:relative;display:flex;align-items:center;min-height:44px;color:var(--ink,#292d25);font-size:13px;text-decoration:none}.ds-nav a::after{content:\"\";position:absolute;bottom:4px;left:0;right:0;height:1px;background:var(--green,#38523c);transform:scaleX(0);transform-origin:left;transition:transform 180ms}.ds-nav a:hover::after{transform:scaleX(1)}.ds-nav a:focus-visible{outline:3px solid var(--green,#38523c);outline-offset:5px;}@media(prefers-reduced-motion:reduce){.ds-nav a::after{transition:none}}"
+    },
+    {
+      "name": "Contact paper",
+      "kind": "card",
+      "refersTo": "contact-card",
+      "description": "Closing-section paper, using its current warm light and compact layout.",
+      "html": "<article class=\"ds-contact\"><h2>Gerard Lum</h2><p>Aspiring AI / Backend Software Developer</p><hr/><span>Contact links</span></article>",
+      "css": ".ds-contact{box-sizing:border-box;font-family:var(--body,'DM Sans',sans-serif);width:min(790px,100%);padding:48px 55px;border-radius:3px;background:#fff9e9;color:var(--ink,#292d25);box-shadow:0 24px 35px #49321b38,0 5px 10px #49321b20}.ds-contact h2{font:400 52px/1.06 var(--display,Georgia,serif);letter-spacing:-.025em;margin:0}.ds-contact p{font-size:13px;line-height:1.7;color:var(--muted,#626454);margin:10px 0 0}.ds-contact hr{border:0;border-top:1px solid var(--line,#dcdccf);margin:28px 0}.ds-contact>span{font-size:12px}@media(max-width:740px){.ds-contact{box-sizing:border-box;padding:24px 20px}.ds-contact h2{font-size:38px}.ds-contact hr{margin:14px 0}}"
+    },
+    {
+      "name": "Leadership station",
+      "kind": "custom",
+      "refersTo": "leadership-station",
+      "description": "Unboxed serif station label and concentric route mark; preview only, no globe renderer.",
+      "html": "<button class=\"ds-station\" type=\"button\" aria-pressed=\"false\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" aria-hidden=\"true\"><circle cx=\"10\" cy=\"10\" r=\"6.5\" fill=\"var(--paper,#f4f1e8)\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"10\" cy=\"10\" r=\"2.5\" fill=\"currentColor\"/></svg><span>Temasek Hall</span></button>",
+      "css": ".ds-station{display:flex;align-items:center;gap:14px;min-height:44px;padding:0;border:0;background:transparent;color:var(--ink,#292d25);font:24px/1.2 var(--display,Georgia,serif);cursor:pointer}.ds-station svg{color:var(--green,#38523c)}.ds-station span{position:relative;opacity:.75;transition:opacity 550ms cubic-bezier(.65,0,.35,1),transform 550ms cubic-bezier(.65,0,.35,1);transform-origin:left center}.ds-station span::after{content:\"\";position:absolute;left:0;right:0;bottom:-.18em;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform 550ms cubic-bezier(.65,0,.35,1)}.ds-station:hover span::after,.ds-station:focus-visible span::after,.ds-station[aria-pressed=true] span::after{transform:scaleX(1)}.ds-station[aria-pressed=true] span{opacity:1;transform:scale(1.1)}.ds-station:focus-visible{outline:2px solid var(--green,#38523c);outline-offset:5px}@media(prefers-reduced-motion:reduce){.ds-station span,.ds-station span::after{transition:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Gerard’s Desk",
+    "overview": "An editorial introduction, a personal 3D room and a floating project collection share cream paper, dark ink, muted green and local typography. Familiar personal objects carry the invitation to explore; a conventional scrolling path keeps the content directly reachable.\n\nDepth belongs to the objects: modeled room materials, floating cards, pinned photographs and paper signs. Interface controls stay quiet beside the work. The existing portrait, room, content and surface-specific compositions remain the visual authority.",
+    "keyCharacteristics": [
+      "Cream paper, dark ink and muted green, with contextual project colors.",
+      "Instrument Serif headings and DM Sans reading and control text.",
+      "Physical objects and restrained controls with ordinary scroll access.",
+      "Keyboard, touch, focus restoration, reduced motion and WebGL fallbacks."
+    ],
+    "rules": [
+      {
+        "name": "The Shared Foundation Rule",
+        "body": "Use src/tokens.css for shared colors and fonts; keep material colors and lighting local to their surface.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Hierarchy Rule",
+        "body": "Use Instrument Serif for headings, DM Sans for reading and controls, and Georgia italic for project skills.",
+        "section": "typography"
+      },
+      {
+        "name": "The Physical Depth Rule",
+        "body": "Shadows explain a physical overlap, lifted object or paper layer; they are not a default frame around prose.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the introduction, room and project deck in their established order.",
+      "Do use the existing SVG icon set and local fonts.",
+      "Do preserve keyboard access, focus restoration, touch, reduced motion and fallback reading paths.",
+      "Do keep project colors and physical materials scoped to their own surfaces.",
+      "Do distinguish current implementation from intended standards and known gaps."
+    ],
+    "donts": [
+      "Don’t invent project outcomes, personal imagery, audience counts or live product behavior.",
+      "Don’t replace the personal room with a generic workspace or its object views with generic side panels.",
+      "Don’t add generic emoji decoration, gradient text or decorative badges.",
+      "Don’t apply desktop fixed dimensions to phone reading surfaces.",
+      "Don’t treat panel snippets as a replacement for React behavior, GPU scenes or their accessibility logic."
+    ]
+  }
+}

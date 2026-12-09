@@ -1,0 +1,90 @@
+﻿IMPLEMENTATION BRIEF: HIGHER-QUALITY ASSETS FOR GERARD'S INTERACTIVE ROOM
+
+Use this as a standalone prompt in a new conversation. Inspect the repository and implement the phases below; preserve existing work and validate each replacement visually before proceeding. Do not merely increase geometry subdivisions or add post-processing and call the asset gap solved.
+
+PROJECT AND GOAL
+Repository: C:/GERARD/Coding/Projects/Personal-Website
+Stack: React, TypeScript, Vite, Three.js, React Three Fiber, drei, PDF.js.
+Reference: https://github.com/brunosimon/my-room-in-3d
+Goal: a carefully authored, tactile bedroom diorama with convincing silhouettes, fitted parts, coherent materials, soft contact shadows, and readable interactive surfaces. Keep the current warm, restrained palette and personal objects. Bruno Simon's project is a technical/art-direction reference, not permission to redistribute his assets. Inspect the actual licenses before reusing anything. Prefer original geometry and properly licensed material textures.
+
+CURRENT IMPLEMENTATION TO INSPECT
+- src/RoomScene.tsx: room composition, shared object anchors, physical HTML surfaces, desk, journal and interactions.
+- src/RoomCamera.tsx: bounded orbit, pan, zoom and saved-view camera flights.
+- src/RoomFurnishings.tsx: procedural bed, pig plush, shelf and travel books.
+- src/RoomKeyboard.tsx: labelled staggered keycaps and keyboard case.
+- src/RoomProps.tsx: chair, softball gear, kopi cup and pulsing object materials.
+- src/RoomMaterials.tsx: shared procedural material textures.
+- src/RoomBoard.tsx: fixed polaroids and camera-driven photo exploration.
+- src/ResumePaper.tsx: original public/resume.pdf rendered at adaptive resolution.
+- src/ProjectsDeck.tsx: shared expanded renderer used both by portfolio cards and monitor.
+- src/RoomScene.css and tests/room-*.spec.ts: presentation and interaction regression coverage.
+Inspect current code before assuming names or transforms are unchanged. Current scene units are authored units, not necessarily real-world metres.
+
+NON-NEGOTIABLE BEHAVIOUR
+Keep the current room layout and proportions unless a collision requires a small documented adjustment. Gray wall, no curtain, enlarged bed at left, larger desk, wide ergonomic chair, open overhead shelf, wall-mounted softball gear on the right. Preserve the journal/resume separation. The pig wears a green dinosaur costume, following the user's Miniso reference; request that reference again only if it is unavailable in the new conversation.
+Keep the monitor's real expanded project display. Keep HTML surfaces attached to their actual physical planes and depth-occluded by foreground geometry. No floating copies or focus-only substitute content. The journal opens on the desk; next turns right-to-left and previous left-to-right. The camera approaches documents and the corkboard instead of lifting those objects. Photo zoom moves the camera toward the entire physical board and supports bounded mouse panning. Preserve crisp PDF/text, download action, reduced motion, keyboard access, mobile layouts, viewport magnetic alignment and saved orbit restoration. Navigation contains object names without Previous/Continue exit buttons.
+Use existing factual personal content. Travel albums are Awards plus Greece, Taiwan, Bali and Japan. Personal photos are not supplied; retain clearly labelled empty slots until real images are provided. Do not invent travel photographs or achievements.
+
+WHY THE GAP EXISTS
+The existing room is assembled primarily from rounded boxes and ellipsoids. Subdivision makes those primitives smooth but does not create sewn plush topology, folded fabric, keycap dishes, real book bindings or properly joined hardware. Uniform colours and small procedural textures lack variation at multiple scales. Real-time lights alone do not provide the carefully baked contact and indirect lighting of the reference. Close camera views expose intersections, oversized bevels, generic silhouettes and texture density differences. Improve geometry, UVs, materials and lighting together.
+
+PHASE 1 — BASELINE AND ASSET CONTRACT
+1. Read repository guidance and current design references. Check whether Blender is installed and whether background execution is available. Record versions of relevant local tools. Do not silently install a large authoring application. If unavailable, prepare authoring scripts/specifications and identify that blocker explicitly.
+2. Capture the overview, left/right orbit limits, highest/lowest elevation, and each focused object at 375, 768, 1024 and 1440 CSS pixels. Record triangle counts, draw calls, texture sizes, transferred bytes, and representative frame times. Keep a baseline comparison sheet.
+3. Establish explicit asset origins, axes, dimensions, attachment points and collision bounds matching the current scene. Export anchors for monitor glass, corkboard plane, journal hinge/pages, resume plane and contact card. Keep these separate from decorative geometry.
+4. Create editable source assets under art/room/ and runtime assets under public/models/room/ and public/textures/room/. Add an asset manifest with source, creator, license, texture colour-space roles, dimensions and revision. Retain procedural fallback components until replacements pass review.
+5. Select one hero object (pig) and one hard-surface object (keyboard) for a complete pilot from authoring through mobile rendering. Validate the pipeline before rebuilding the whole room.
+
+PHASE 2 — AUTHOR OBJECT-SPECIFIC GEOMETRY
+Pig plush, highest priority:
+- Sculpt the actual oversized head, broad soft snout, rounded body and seated limbs; avoid an assembly that reads as intersecting spheres.
+- Create a fitted green hood with thickness around the face opening, connected white trim and attached soft dinosaur spikes. Keep the pink face visible and matching the reference proportions.
+- Sewn panel lines, subtle stuffing compression, sleeve cuffs, plush feet and embroidered eyes/nostrils must follow the surface. No floating seam curves, detached edges or dark eyes hovering over skin.
+- Retopologize the visible silhouette and bake fine cloth/pile detail from a higher-resolution source. Use sheen and restrained normals rather than thousands of individual fur strands. Keep the bottom seated on the mattress and clear of the pillow.
+Keyboard:
+- Model separate case top/bottom, seam, recessed switch plate, rounded/dished keycaps, row profiles and correctly sized modifiers/spacebar. Keep actual stagger and spacing; legends should sit on key surfaces.
+- Use a single high-resolution legend atlas and shared materials/instancing where feasible. Avoid one texture and one material per key. Ensure letters remain sharp at the closest allowed view.
+Books and binder:
+- Separate covers, spine, hinge grooves, inset page block and endpapers. Give volumes small height/depth variations while retaining the requested country labels and colour identities.
+- Use page-edge textures or normal maps for fine paper layers, not hundreds of tiny meshes. Give Awards a thicker binder structure and credible ring/label details. Keep country names correctly oriented along spines.
+Bed and chair:
+- Add restrained mattress compression, duvet folds, fitted seams and pillow creases, with sufficient space for the toy. Keep the bed at the floor edge without penetrating architecture.
+- Chair: continuous ergonomic backrest and mesh within its frame, realistic lumbar curve/recline, arm pads, joints, column and paired casters. Preserve the requested increased width and height. No mesh protruding beyond the frame.
+Secondary props:
+- Refine desk grain direction, joinery, drawer gaps and shelf edges; use smaller physically consistent bevels.
+- Kopi: tapered clear cup, lid, ice, milk/coffee colour, red straw and reference-inspired red label. Avoid excessive transparent layers on mobile.
+- Softball: yellow slowpitch ball with fitted stitches; horizontal mounted bat with grip, print and believable brackets. Keep current placement and scale.
+
+PHASE 3 — UVS AND MATERIALS
+1. UV unwrap for consistent texel density; allocate more space to the pig face, book spines and key legends than hidden surfaces. Validate seams and mirrored text.
+2. Author separate base colour, roughness and normal information. Use sRGB for colour and linear interpretation for data maps. Inspect the actual loader/version conventions, including normal-map orientation.
+3. Distinguish materials: soft plush sheen, matte woven bedding, lightly finished walnut, paper edges, cloth book covers, moulded keyboard plastic, painted metal and chair mesh. Avoid a single global roughness.
+4. Keep subtle broad colour variation plus medium folds/grain plus fine fibres. Fine bump must survive close views without becoming noisy or visibly tiled.
+5. Generate mipmaps and choose suitable anisotropy for oblique desk surfaces. Make desktop/mobile texture tiers only if measurements justify them.
+
+PHASE 4 — LIGHTING AND BAKING
+1. Establish a neutral reference render and a warm final render so material mistakes are not hidden by lighting.
+2. Bake soft indirect light and ambient contact for static architecture and furniture. Use dedicated UVs and document the bake workflow, margins, samples and lightmap assignment.
+3. Choose either an explicit baked-colour approach or PBR plus a correctly configured lightmap; do not accidentally add the same direct/ambient light twice.
+4. Exclude moving journal pages, dynamic UI, selection glow and camera-dependent reflections from static bakes. Keep restrained real-time shadows for moving objects where necessary.
+5. Ground the chair wheels, desk feet, books, cup and pig with contact shading. Avoid dark halos, detached shadows, light leaks and over-dark corners. Do not use screen-space effects as a substitute for correct modelling.
+
+PHASE 5 — WEB INTEGRATION AND PERFORMANCE
+1. Export GLB with applied transforms and stable named nodes. Preserve pivots and explicit UI/camera anchors. Verify normals, backfaces, scale, orientation and shadow flags in the actual website.
+2. Replace assets incrementally behind the existing component APIs. Preserve hit areas and navigation IDs; decorative details must not intercept reading gestures.
+3. Merge static geometry by compatible material; instance repeated keys/pages where practical. Keep interactive objects separate so glow does not affect the whole room.
+4. Evaluate geometry compression and KTX2/Basis textures against measured transfer/decode cost and browser support. Add loaders only when justified; do not introduce a new rendering framework merely for detail.
+5. Treat provisional budgets as measurement targets: aim initially for under 250k visible triangles desktop, under 120k mobile, fewer than 150 draw calls, and a compressed room asset payload below roughly 8 MB. Revise with documented evidence if quality or device testing warrants it.
+6. Test representative real devices when available: aim for smooth desktop interaction near 60 fps and at least 30 fps on a mid-range phone. Report tested hardware and actual figures; do not claim device performance from desktop emulation alone.
+7. Lazy-load room assets, avoid loading unrelated high-resolution photos, dispose replaced resources, and preserve the no-WebGL fallback. Keep current PDF/HTML rendering separate from baked asset textures.
+
+PHASE 6 — ACCEPTANCE AND HANDOFF
+- Review matching before/after views at identical camera poses, including close-ups and orbit extremes. The pig should read as a sewn dinosaur-costumed plush; books as bound paper objects; keyboard as a real assembly.
+- No floating edges, clipping surfaces, self-intersections, z-fighting, detached decals, or geometry behind the wall/floor. All printed text must have correct orientation.
+- Re-run existing browser tests and add meaningful regressions for changed anchors/occlusion. Test journal turns both ways, resume top visibility and crispness, monitor parity with project cards, corkboard camera zoom/pan, and saved camera return after changing objects or resizing.
+- Validate all viewport sizes, reduced motion, keyboard operation, focus restoration, click-versus-drag behaviour and fallback loading.
+- Deliver editable source files, export/bake scripts, runtime assets, manifest/license records, visual comparisons, build/test results and performance measurements.
+- State remaining limitations honestly. If a sculpted hero asset or personal photo is still missing, say so; do not present smoother primitives as equivalent to the reference's authored assets.
+
+Recommended implementation order: baseline/contracts -> pig + keyboard pilot -> books -> chair/bedding -> secondary props -> coherent baking/material pass -> compression/performance -> final interaction/visual regression review. Each phase should leave the site functional and reviewable.

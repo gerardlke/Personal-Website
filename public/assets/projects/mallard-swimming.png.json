@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-11-29",
+  "prompt": "Create a single transparent-background website sprite based on the FIRST reference image, the top-down illustrated mallard duck (ignore the lifebuoy second reference). Match its simple hand-illustrated flat colors, dark organic outlines, green head, yellow bill, brown shoulders, gray folded wings with small violet accents and pointed tail. Strict overhead view. REMOVE BOTH FEET completely, no feet visible. Whole duck centered, vertical with bill pointing DOWN and tail UP. Tight portrait composition with minimal transparent padding around whole silhouette, no cropping. No water, no wake, no ground, no text. This is a small swimming duck sprite for a portfolio lazy river, clear recognizable shapes at 60px.",
+  "reference": "User-supplied overhead mallard illustration; lifebuoy reference excluded from duck generation.",
+  "transparent_background": true
+}

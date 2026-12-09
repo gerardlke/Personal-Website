@@ -1,0 +1,25 @@
+:root{
+  --softball-cover:#e5e5a3;
+  --softball-seam:#9b5143;
+  --paper:#f4f1e8;
+  --contact-glow:#fff2ce;
+  --contact-mid:#e8ddc6;
+  --contact-ground:#c1b29c;
+  --ink:#292d25;
+  --green:#38523c;
+  --muted:#626454;
+  --line:#dcdccf;
+  --display:'Instrument Serif',Georgia,serif;
+  --body:'DM Sans',sans-serif;
+  --project-green:104, 143, 120;
+  --project-blue:111, 145, 166;
+  --project-ash:145, 154, 147;
+  --project-passion:color-mix(in srgb, #b29170 55%, var(--paper));
+  --project-skills:Georgia,'Times New Roman',serif;
+  --project-onion:color-mix(in srgb, rgb(var(--project-green)) 76%, var(--paper));
+  --project-veasna:color-mix(in srgb, rgb(var(--project-green)) 46%, var(--paper));
+  --project-rag:color-mix(in srgb, rgb(var(--project-blue)) 76%, var(--paper));
+  --project-geekedin:color-mix(in srgb, rgb(var(--project-blue)) 61%, var(--paper));
+  --project-highlieter:color-mix(in srgb, rgb(var(--project-blue)) 35%, var(--paper));
+  --project-same:color-mix(in srgb, rgb(var(--project-blue)) 46%, var(--paper));
+}

@@ -1,0 +1,11 @@
+{
+  "texture": {
+    "file": "cork-tile.jpg",
+    "source": "../corkboard.png",
+    "sourceProvenance": "../corkboard.png.json",
+    "method": "Interior patch (260,160,900,700), high-quality resampling to 1024 square; RGB contrast .35 plus warm offsets (.47,.43,.39); mirrored across both axes into a seamless 2048-square tile. Original unchanged.",
+    "renderedSize": 1024
+  },
+  "photos": "Uses unchanged user-supplied display JPEGs in ../images/leadership/display/. See their provenance.json.",
+  "emptyPrints": "HTML placeholders, explicitly labelled Photograph to come. No fabricated event photographs."
+}

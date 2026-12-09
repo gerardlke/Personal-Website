@@ -1,0 +1,27 @@
+{
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/projects-deck.css"
+        ],
+        "createdAt": "2026-11-15T08:51:40.611Z",
+        "reason": "Agent review: desc-quote-text styles quotation text, not a card accent; preserve existing quotation treatment."
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/LeadershipMuseum.css"
+        ],
+        "createdAt": "2026-12-07T16:44:56.817Z",
+        "reason": "Agent reviewed: visitor-arm uses a skin-colored bottom border as the miniature hand, and visitor-leg uses a dark bottom border as the shoe. These are literal toy anatomy, not rounded UI cards."
+      }
+    ]
+  }
+}

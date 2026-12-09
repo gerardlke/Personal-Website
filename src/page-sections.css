@@ -1,0 +1,125 @@
+/* Loaded after legacy styles: scoped to the ordinary reading sections. */
+.portfolio-section:not(#projects) {
+  min-height: 100dvh;
+  padding-block: clamp(32px, 7dvh, 88px);
+  scroll-margin-top: 0;
+  --section-gap: clamp(20px, 3.8dvh, 46px);
+}
+.portfolio-section:not(#projects) .section-title { margin-bottom: var(--section-gap); gap: var(--section-gap); }
+.portfolio-section:not(#projects) .section-title h2 { font-size: clamp(38px, 2.8vw + 2.1dvh, 68px); }
+.portfolio-section:not(#projects) .section-title > p { font-size: clamp(12px, .6vw + .7dvh, 16px); }
+#about .about-intro { font-size: clamp(14px, .8vw + .7dvh, 19px); gap: var(--section-gap); margin-bottom: var(--section-gap); }
+#about .skill-columns, #softball .softball-story { gap: var(--section-gap); }
+#about .experience-list article { padding-block: clamp(18px, 2.4dvh, 30px); gap: var(--section-gap); }
+#about .skill-columns p, #about .experience-list article p:not(.meta), #softball .softball-story p, #resume .resume-summary p { font-size: clamp(13px, .6vw + .65dvh, 16px); }
+#about .experience-list h3 { font-size: clamp(25px, 1.4vw + 1.3dvh, 34px); }
+#softball .softball-story h3, #resume .resume-summary h3 { font-size: clamp(32px, 2vw + 1.8dvh, 48px); }
+#leadership .leadership-board { padding: clamp(16px, 3dvh, 36px) clamp(14px, 2.5vw, 36px); }
+#leadership .recognition { padding-top: var(--section-gap); }
+#resume .resume-summary { padding-block: clamp(24px, 4dvh, 48px); }
+
+/* Contact, the landing strip and footer form a single viewport composition. */
+#contact.portfolio-section {
+  padding: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+.contact-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(16px, 3dvh, 40px) 18px;
+}
+#contact .contact-card {
+  width: min(790px, 100%);
+  padding: clamp(24px, 3.5dvh, 48px) clamp(24px, 3.8vw, 55px);
+  flex-shrink: 0;
+}
+#contact .contact-card h2 { font-size: clamp(38px, 2.6vw + 1.5dvh, 56px); }
+#contact .card-rule { margin-block: clamp(16px, 2.6dvh, 28px); }
+#contact .card-signoff { font-size: clamp(18px, 1.2vw + .6dvh, 24px); }
+#contact .card-email { font-size: clamp(14px, .85vw + .5dvh, 18px); overflow-wrap: anywhere; }
+#contact .card-socials { column-gap: clamp(14px, 2vw, 28px); }
+#contact .site-footer {
+  /* 80% of the former 113px footer at a 1000px-tall window. */
+  min-height: clamp(56px, 9.05dvh, 108px);
+  padding-block: 0;
+  justify-content: center;
+  flex-direction: row;
+  gap: 0;
+  flex-shrink: 0;
+}
+#contact .site-footer a { min-height: 44px; padding-inline: 12px; }
+/* The landing space is reserved before release, so the footer never jumps. */
+.contact-landing { width: 100%; height: clamp(74px, 12dvh, 130px); flex-shrink: 0; }
+.contact-finale { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+#contact .contact-card, #contact .section-title { position: relative; z-index: 3; }
+#contact .site-footer { position: relative; z-index: 3; }
+#contact .site-footer a { margin-inline: 0; }
+
+.section-nav-dots {
+  position: relative;
+}
+.section-nav-dot.is-active .section-nav-pip { opacity: 0; }
+.section-nav-thumb {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  width: 28px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  z-index: 2;
+  touch-action: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+}
+.section-nav-thumb span { width: 5px; height: 18px; border-radius: 4px; background: var(--green); }
+.section-nav-dots.is-dragging .section-nav-thumb { cursor: grabbing; }
+.section-nav-thumb:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 5px; }
+@media (pointer: coarse) {
+  .section-nav-dot { height: 32px; width: 32px; }
+  .section-nav-thumb { width: 44px; height: 32px; }
+  .section-nav-arrow { min-width: 32px; min-height: 32px; }
+}
+#contact .section-title { margin-bottom: clamp(16px, 2.4dvh, 32px); }
+#contact .card-socials { margin-top: clamp(12px, 2dvh, 23px); }
+#contact .card-signoff { margin-top: clamp(12px, 2dvh, 25px); }
+@media (max-width: 640px) {
+  #contact .section-title > p { margin-top: clamp(8px, 1.4dvh, 17px); }
+}
+
+/* Keep the thumb centered even under the shared button press rule. */
+.section-nav-thumb:active:not(:disabled) { translate: -50% -50%; }
+/* The centered card and toys share a warm, overhead-lit physical plane. */
+.resume-anchor { position: absolute; top: 0; }
+#contact { isolation: isolate; background: linear-gradient(180deg, var(--contact-glow), transparent min(24dvh, 240px)), radial-gradient(ellipse at 50% -12%, var(--contact-glow) 0%, var(--contact-mid) 48%, var(--contact-ground) 100%); }
+#contact .contact-content { width: 100%; min-height: 100dvh; padding: clamp(24px, 5dvh, 56px) 6%; display: grid; grid-template-rows: 1fr auto 1fr; }
+#contact .section-title { align-self: start; width: min(1180px, 100%); margin: 0 auto 24px; }
+.contact-composition { position: relative; z-index: 3; width: min(790px, 100%); margin: 0 auto; }
+#contact .contact-card { width: 100%; transform: rotate(var(--card-angle, 0rad)); box-shadow: 0 24px 35px #49321b38, 0 5px 10px #49321b20; background: #fff9e9; }
+#contact .contact-card:hover, #contact .contact-card:focus-within { box-shadow: 0 24px 35px #49321b38, 0 5px 10px #49321b20; }
+.card-direct-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 30px; }
+.card-direct-links .card-email { min-height: 44px; }
+.card-resume { white-space: nowrap; }
+#contact .contact-landing { position: absolute; bottom: clamp(62px, 10dvh, 116px); height: auto; z-index: 4; pointer-events: none; }
+.toy-toss { pointer-events: auto; display: block; margin: 0 auto; padding: 10px 14px; min-height: 44px; background: var(--paper); color: var(--green); border-radius: 5px; font-size: 12px; }
+.contact-landing:not([data-released=true]) .toy-toss { visibility: hidden; }
+#contact .site-footer { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); color: var(--ink); border-color: #49321b30; }
+#contact[data-toy-held=true] { cursor: grabbing; user-select: none; }
+@media(max-width: 740px) {
+  #contact .contact-content { padding-inline: 10%; }
+  #contact .contact-card { padding: 24px 20px; }
+  #contact .contact-card h2 { font-size: 38px; }
+  #contact .card-rule { margin-block: 14px; }
+  #contact .section-title { margin-bottom: 20px; }
+  .card-direct-links { gap: 0 22px; }
+}
+@media(max-height: 650px) {
+  #contact .contact-content { padding-bottom: 150px; grid-template-rows: auto auto; }
+}
+@media(prefers-reduced-motion: reduce) { #contact .contact-card { transform: none; } }
+/* Keep the heading outside the central pile, especially on short windows. */
+#contact .section-title { width: min(1180px, 88vw); justify-self: center; }

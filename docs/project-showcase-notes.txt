@@ -1,0 +1,119 @@
+﻿PROJECT SHOWCASE: SOURCES AND NEXT EVIDENCE
+Reviewed: 28 November 2026
+
+Source of truth
+The GitHub starred endpoint returned an empty public list. Projects were located in
+account/organisation listings, then checked against the exact links supplied by Gerard.
+Veasna's upstream repository supersedes the older gerardlke fork for this showcase.
+No production outcomes or audience metrics are inferred from README marketing copy.
+
+Project Onion
+https://github.com/gerardlke/Project-Onion
+README: topics, document ingestion, extracted concepts, 3D universe, classified
+relationships and RAG chat. Stack: FastAPI, React, PostgreSQL/pgvector, numpy PCA.
+The README disagrees with itself on Vite vs Create React App; the showcase avoids
+that detail. Gerard's pipeline contribution is retained from supplied portfolio facts.
+Asset: misc/Overview Diagram.png, copied unchanged.
+Preview: fixed sample concepts with explorable relationships and a rotatable projected
+view. No upload, embedding generation or live chat is implied.
+Best next evidence: a 30–45 second capture showing one source paragraph become a
+concept, an inspected relationship and a grounded chat answer. Add a before/after
+example that makes the PCA projection understandable; do not imply it preserves
+all semantic distances. A fresh universe screenshot would lead better than the
+current architecture diagram.
+
+Project Veasna
+https://github.com/ziheng119/veasna
+README: local host laptop + router, Next.js, Express/PostgreSQL, station queues,
+registration, referrals, prescriptions and pharmacy stock. Optional Electron wrapper.
+No product screenshot was present in the inspected repository image list; the site
+uses a clearly labelled workflow illustration instead of inventing a capture.
+Preview: fictional patient queue moving through Triage → Consult → Pharmacy;
+a simulated host interruption prevents actions. This is a narrow route, not the full
+clinical workflow or actual local-network persistence.
+Best next evidence: an anonymised two-device clinic walkthrough showing registration
+on one device and queue updates on another, with internet disconnected but LAN
+available. Clarify Gerard's exact responsibilities before expanding the role statement.
+Do not record real patient details.
+
+Multimodal RAG
+https://github.com/cvu-opensource/Nvidia-RAG-Codefest-2024
+README explicitly credits Gerard with full-stack development. It documents NVIDIA
+NIM, Milvus, Qwen2-VL, modular services and vector/graph retrieval experiments.
+Asset: static/ui/model-response.jpg, unchanged. It shows a generated response and
+resource references; those historical outputs are not endorsed as legal guidance.
+Preview: prepared README-based answers with inspectable supporting context.
+Best next evidence: one document question with the retrieved passage alongside the
+answer. Show a visual input that changes the answer, and identify Gerard's module.
+Include measured evaluation only once a dataset and method are available.
+
+GeekedIn
+https://github.com/cvu-opensource/GeeksHacking-HackOMania2025
+README credits Gerard with API management and UI. Stack: TypeScript, FastAPI,
+Neo4j, Chroma and a Deepseek recommendation component.
+Asset: static/Events.jpg, unchanged. Some map markers/image slots are incomplete
+in the source capture; preserve provenance rather than reconstructing evidence.
+Preview: fictional interest-filtered events with local save feedback; not recommendations
+from the actual engine and not real event listings.
+Best next evidence: a short interest → recommended event → connection journey,
+with an explanation of why each result appears. Replace the old event screenshot
+with a fresh capture containing complete markers and representative demo content.
+
+High-Lie-ter
+https://github.com/cvu-opensource/NTU-DLWeek2025
+README credits Gerard with fine-tuning and APIs. It describes contrastive pretraining,
+LoRA adaptation and a search/FAISS misinformation pipeline.
+Asset: static/ui_highlight.png, unchanged; historical scores are model outputs, not
+verified truth. Avoid README claims that rankings or similarity establish objectivity.
+Preview: prepared examples distinguish emotive framing from a verifiable claim.
+No fabricated model score or live search result is shown.
+Best next evidence: show a neutral/emotive pair, then inspect retrieved sources.
+Add held-out evaluation and failure cases before making accuracy claims. The README
+contains a video link, but the user's instruction says portfolio demos are not ready;
+no recording has been embedded or presented as approved.
+
+SAME (Software Advisor for Monitoring of Expressways)
+https://github.com/cvu-opensource/ITSSxLTA-Hackathon2025
+README: computer-vision monitoring, camera map, overview dashboard, and creative /
+feasibility LLM planning debate. It does not assign individual contributor roles.
+Asset: static/Interactive_Map.png, unchanged; historical values are not live traffic.
+Preview: fictional location summaries and a scripted proposal/review exchange.
+Best next evidence: one camera alert → operator verification → planning comparison.
+Label recorded vs live camera data, name Gerard's contribution, and separate implemented
+features from proposed benefits. Do not claim reduced accidents or response times
+without an evaluation.
+
+Presentation decisions
+Three notes retain identity, purpose and implementation in the existing paper-and-green
+visual language. Six projects are directly selectable. Real images replace fake video
+playback; video tabs explicitly state that recordings are unavailable. No seeded likes,
+emoji identities, unfounded Project Lead label or unsupported deployment guarantees.
+Manual selection prevents idle rotation from disrupting reading. Notes leave beyond
+the viewport along different trajectories, then settle from other directions. Reduced
+motion removes the spatial sequence; keyboard tabs and modal focus remain functional.
+
+
+2026-12-03 refinement verification
+- Production build passed (existing large-chunk advisory remains).
+- Showcase suite: 27/32 passed initially. Updated stale six-card/year-position assertions and waited for measured resize bounds; all eight targeted desktop/mobile checks then passed. The mobile magnet check passed unchanged on that run, so its initial timing failure remains a flakiness observation, not a confirmed regression.
+- New tests cover gradual inverse-mass overlap correction, category labels, 80%/90% size ratios and suppressed duck selection. Existing opening/focus, sandbox, swimming, ripples and weighted-contact checks passed.
+- Inspected desktop 1440x1000 and mobile 375x650 renders. Smaller screens remain intentionally dense; random placement favors available space but cannot guarantee all cards and props are separated at all times.
+- Passion is a standalone draft in FloatingProjectCards.tsx; six actual projects and their shared monitor/detail content remain in content.ts. Fill in factual project content before promoting this placeholder to the shared project data.
+
+Follow-up card fit and duck feedback verification (2026-12-03): production build passed, with the existing chunk-size advisory. Ten targeted desktop/mobile tests passed, covering card overflow at 375/768/1100/1440 widths, short layouts, draft sizing, category labels, contact correction, and temporary quacks without rotation reset. Reviewed current 1440x1000 and 375x650 screenshots. Full suite was not rerun for this follow-up. The duck nudge assertion now allows the intentionally shorter 36px reduced-motion step.
+
+Duck feedback follow-up (2026-12-03): build and six targeted desktop/mobile checks passed. Quacks now appear immediately (tested within 200ms), have a visible pointed tail, and expire after 1.5 seconds. Forward paddle-speed pulses replace the sideways click impulse; facing stays stable during the burst. Reviewed the rendered quack bubble. Reduced motion retains immediate forward repositioning. Full suite not rerun.
+
+Pickup impatience verification (2026-12-03): build and four targeted desktop/mobile checks passed. Verified immediate quiet pickup, progression to 20px QUACK!!, release stopping repeated calls, calm reset on a new pickup, and blur cleanup. Reviewed desktop/mobile pickup bubble captures. Existing large-chunk advisory remains; full suite not rerun.
+
+Hidden giant-quack verification (2026-12-03): build and four targeted desktop/mobile tests passed. Virtual-time checks compare 30- and 60-second holds, confirm increasing type and punctuation beyond viewport width, and verify release cleanup plus calm reset. Reviewed giant bubble captures. Full suite not rerun; existing chunk-size advisory remains.
+
+2026-12-04 letter stretching and arrow anchoring: build and four targeted desktop/mobile tests passed. Long-hold tests verify accumulated repeated letters and larger text while the bubble bottom and horizontal center stay fixed. Reviewed desktop/mobile giant bubble captures. Release/reset checks passed; full suite not rerun.
+
+2026-12-04 quack overlay: moved speech into a fixed body portal with one anchor per duck, tracking the transformed beak rather than the body top. Viewport clipping prevents repeated giant text at the pond seam. Build passed (existing bundle-size advisory); reviewed desktop/mobile pickup captures. Targeted checks cover click feedback, pickup escalation/reset, and singleton overlay growth.
+
+2026-12-04 quack cadence refinement: raised the beak anchor another 5px (15px total). Each call uses a freshly randomized distribution of a slowly growing letter budget while preserving Q/U/A/C/K order. Bubbles clear at 72% of each interval, including giant quacks. Build and desktop/mobile pickup checks passed. Long-hold checks initially measured before section alignment settled; after allowing that settling, both passed, including disappearance/reappearance, different equal-length spellings, later growth and fixed anchors. Reviewed desktop pickup capture. Full suite not rerun.
+
+2026-12-04 duck exhaustion: actual rendered bubble height >= innerHeight triggers 12px farewell for 8000ms, followed by persistent silent sleep for that duck. Sleeping Zs use the head anchor in the existing portal; normal motion has three staggered curved/fading 4.8s cycles, reduced motion a static cluster. Build and four escalation checks passed. Two new desktop/mobile exhaustion checks passed after correcting the visibility assertion to inspect a Z glyph rather than its zero-size positioning wrapper. Checks cover farewell duration, release, silent re-pickup and reduced/normal motion. Reviewed both sleep captures. Full suite not rerun.
+
+2026-12-04 nap lifecycle: tired release fades Zs for 2.4s and restores the duck; idle ducks nap after 35-90 eligible visible seconds for 12-26s. Resting ducks drift at -7px/s without steering or new wake emissions; existing rings dissipate. Pickup fades sleep feedback for 1.2s before restarting calm quacks. Phase timers are replaced on pickup/release and cleared on unmount. Build passed. Eight targeted desktop/mobile cases passed across runs; initial failures were test-clock installation after interval creation and viewport-relative anchor comparisons affected by scroll. Corrected clock setup and pond-relative measurement, then reran the four affected cases successfully. Reviewed desktop/mobile nap captures. Full suite not rerun.

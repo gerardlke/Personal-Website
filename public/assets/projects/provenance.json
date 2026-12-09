@@ -1,0 +1,37 @@
+﻿[
+    {
+        "treatment":  "Unmodified repository image",
+        "source":  "https://github.com/cvu-opensource/NTU-DLWeek2025/blob/main/static/ui_highlight.png",
+        "sha256":  "0424eb95650e309e182ac46584f58b49137955daaed1e1c58d18f7e9b4429db1",
+        "file":  "high-lie-ter.png",
+        "retrieved":  "2026-11-28"
+    },
+    {
+        "treatment":  "Unmodified repository image",
+        "source":  "https://github.com/cvu-opensource/GeeksHacking-HackOMania2025/blob/main/static/Events.jpg",
+        "sha256":  "f40b95ee13121ba9138bc745ffe5bdacdab60840db7ea94e44d53d4441ab7025",
+        "file":  "geekedin-events.jpg",
+        "retrieved":  "2026-11-28"
+    },
+    {
+        "treatment":  "Unmodified repository image",
+        "source":  "https://github.com/cvu-opensource/ITSSxLTA-Hackathon2025/blob/main/static/Interactive_Map.png",
+        "sha256":  "eaa6b150478a2c48357ff8d6fbcb11580cfc8cf830bda1e52800353fc1058d4c",
+        "file":  "same-map.png",
+        "retrieved":  "2026-11-28"
+    },
+    {
+        "treatment":  "Unmodified repository image",
+        "source":  "https://github.com/gerardlke/Project-Onion/blob/main/misc/Overview%20Diagram.png",
+        "sha256":  "e605bd23ec49720e95cffb1bf001fb38adf183a6d7802ca44245a611cc68aa17",
+        "file":  "onion-architecture.png",
+        "retrieved":  "2026-11-28"
+    },
+    {
+        "treatment":  "Unmodified repository image",
+        "source":  "https://github.com/cvu-opensource/Nvidia-RAG-Codefest-2024/blob/main/static/ui/model-response.jpg",
+        "sha256":  "f19d8d117e681327b4305c60966e5518e54c95dad22064662f01675312895824",
+        "file":  "rag-response.jpg",
+        "retrieved":  "2026-11-28"
+    }
+]

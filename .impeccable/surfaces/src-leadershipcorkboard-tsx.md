@@ -1,5 +1,7 @@
 # Leadership globe
 
+> Historical surface brief. The current six-section path, leadership spacing and project river are governed by [DESIGN.md](../../DESIGN.md), [index.md](../../index.md), and the [handover](../../docs/handover.md). Retain older verification as dated evidence, not a current implementation claim.
+
 Mode: Experience. Target: src/LeadershipGlobe.tsx. An extension of the established portfolio's globe surface; room corkboard stays separate.
 
 ## Direction contract

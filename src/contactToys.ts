@@ -4,9 +4,9 @@ export const toyKinds = ['softball', 'duck', 'pig', 'book', 'kopi', 'leaf'] as c
 export type ToyKind = typeof toyKinds[number];
 export type ToySprite = { canvas: HTMLCanvasElement; bands: { left: number; right: number; top: number; bottom: number }[] };
 
-/** Flat, smooth orthographic miniatures rendered once, then reused by the lightweight 2D physics canvas. */
-export function createToySprites(): Map<ToyKind, ToySprite> {
-  const output = new Map<ToyKind, ToySprite>();
+/** Orthographic miniatures captured once; material/pose variants share the lightweight physics canvas. */
+export function createToySprites(): Map<ToyKind, ToySprite[]> {
+  const output = new Map<ToyKind, ToySprite[]>();
   let renderer: THREE.WebGLRenderer | undefined;
   try { renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true }); } catch { /* Canvas fallback below. */ }
   if (renderer) {
@@ -15,7 +15,7 @@ export function createToySprites(): Map<ToyKind, ToySprite> {
     renderer.setClearColor(0, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
   }
-  for (const kind of toyKinds) {
+  for (const kind of toyKinds) for (let variant = 0; variant < (['softball', 'book', 'leaf'].includes(kind) ? 3 : 1); variant++) {
     const source = document.createElement('canvas'); source.width = source.height = 256;
     const ctx = source.getContext('2d', { willReadFrequently: true })!;
     if (renderer) {
@@ -35,17 +35,38 @@ export function createToySprites(): Map<ToyKind, ToySprite> {
       };
       const line = (points: THREE.Vector3[], color: string, radius = .8) => add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 24, radius, 5, false), color);
       if (kind === 'softball') {
-        oval('#e2df88', 0, 0, 0, 43, 43, 43);
+        const ball = oval(['#d5e34c', '#d2dc57', '#d6df69'][variant], 0, 0, 0, 43, 43, 43);
+        const leather = document.createElement('canvas'); leather.width = leather.height = 256;
+        const skin = leather.getContext('2d')!;
+        skin.fillStyle = '#ffffff'; skin.fillRect(0, 0, 256, 256);
+        // Deterministic leather pores and localized clay marks, captured once.
+        for (let i = 0; i < 1600; i++) {
+          const x = (i * 73.37) % 256, y = (i * 41.79) % 256;
+          skin.fillStyle = `rgba(87,74,30,${.025 + (i % 5) * .007})`;
+          skin.fillRect(x, y, .7, .7);
+        }
+        for (let i = 0; i < variant * 12; i++) {
+          const x = (i * 63.7 + 24) % 256, y = (i * 37.3 + 50) % 256;
+          const smudge = skin.createRadialGradient(x, y, 0, x, y, 9 + i % 12);
+          smudge.addColorStop(0, '#82653d48'); smudge.addColorStop(1, '#82653d00');
+          skin.fillStyle = smudge; skin.fillRect(x - 24, y - 24, 48, 48);
+        }
+        const texture = new THREE.CanvasTexture(leather); texture.colorSpace = THREE.SRGBColorSpace;
+        (ball.material as THREE.MeshBasicMaterial).map = texture;
         for (const side of [-1, 1]) {
           const points: THREE.Vector3[] = [];
           for (let j = 0; j <= 24; j++) {
             const y = -34 + j * 68 / 24, x = side * (17 + 10 * (y / 34) ** 2);
             const z = Math.sqrt(Math.max(0, 43.5 ** 2 - x * x - y * y));
             points.push(new THREE.Vector3(x, y, z));
-            if (j % 3 === 0 && Math.abs(y) < 34) line([new THREE.Vector3(x - 3, y - 2, z + .7), new THREE.Vector3(x + 3, y + 2, z + .7)], '#a44f43', .9);
+            if (j % 2 === 0 && Math.abs(y) < 33) {
+              const center = new THREE.Vector3(x, y, z + .8);
+              line([new THREE.Vector3(x - 2.8, y + side * 2.4, z + .6), center, new THREE.Vector3(x + 2.8, y - side * 2.4, z + .6)], '#a13c30', .65);
+            }
           }
           line(points, '#a44f43', .6);
         }
+        group.rotation.set([.25, -.38, .6][variant], [-.2, .4, -.35][variant], [-.55, .7, .16][variant]);
       } else if (kind === 'duck') {
         oval('#a88353', -5, -10, 0, 36, 25, 23);
         oval('#735a3e', -11, -6, 18, 24, 15, 10);
@@ -66,13 +87,14 @@ export function createToySprites(): Map<ToyKind, ToySprite> {
         for (const x of [-3, 9]) oval('#9f635c', x, -5, 38, 2, 3, 1);
         for (const x of [-10, 17]) oval('#363c32', x, 12, 33, 2, 2.6, 1.5);
       } else if (kind === 'book') {
-        add(new THREE.BoxGeometry(64, 78, 15), '#476b51', 0, 0, 0);
+        const [cover, spine, foil] = [['#648269', '#38583f', '#c4c9a3'], ['#758a9b', '#435c6a', '#ded4b6'], ['#ae8168', '#775744', '#eddbb4']][variant];
+        add(new THREE.BoxGeometry(64, 78, 15), spine, 0, 0, 0);
         add(new THREE.BoxGeometry(55, 70, 12), '#ede4cc', 3, 0, 8);
-        add(new THREE.BoxGeometry(64, 78, 3), '#648269', 0, 0, 16);
-        add(new THREE.BoxGeometry(6, 78, 19), '#38583f', -30, 0, 7);
+        add(new THREE.BoxGeometry(64, 78, 3), cover, 0, 0, 16);
+        add(new THREE.BoxGeometry(6, 78, 19), spine, -30, 0, 7);
         add(new THREE.BoxGeometry(2, 53, 1), '#b7bc91', -21, 0, 18);
-        add(new THREE.BoxGeometry(28, 2, 1), '#c4c9a3', 4, 15, 18);
-        add(new THREE.BoxGeometry(20, 2, 1), '#c4c9a3', 4, 8, 18);
+        add(new THREE.BoxGeometry(28, 2, 1), foil, 4, 15, 18);
+        add(new THREE.BoxGeometry(20, 2, 1), foil, 4, 8, 18);
         group.rotation.y = -.28; group.rotation.x = .13;
       } else if (kind === 'kopi') {
         add(new THREE.CylinderGeometry(25, 19, 66, 20), '#a67b50', 0, -4);
@@ -83,24 +105,27 @@ export function createToySprites(): Map<ToyKind, ToySprite> {
         group.rotation.x = .22;
       } else {
         const shape = new THREE.Shape();
-        shape.moveTo(0, -48); shape.bezierCurveTo(-48, -16, -38, 30, 0, 48); shape.bezierCurveTo(38, 30, 48, -16, 0, -48);
-        const leaf = add(new THREE.ExtrudeGeometry(shape, { depth: 5, bevelEnabled: true, bevelSegments: 1, steps: 1, bevelSize: 2, bevelThickness: 3, curveSegments: 7 }), '#34876b');
-        leaf.rotation.y = -.25;
+        const breadth = [38, 27, 44][variant];
+        shape.moveTo(0, -48); shape.bezierCurveTo(-breadth, -16, -breadth * .85, 30, 0, 48); shape.bezierCurveTo(breadth * .8, 28, breadth * 1.2, -10, 0, -48);
+        add(new THREE.ExtrudeGeometry(shape, { depth: 5, bevelEnabled: true, bevelSegments: 1, steps: 1, bevelSize: 2, bevelThickness: 3, curveSegments: 12 }), ['#54866a', '#7b8b51', '#b09960'][variant]);
         line([new THREE.Vector3(0, -43, 10), new THREE.Vector3(0, 43, 10)], '#bed09a', 1.1);
         for (let y = -25; y < 33; y += 10) for (const side of [-1, 1]) {
-          const width = 27 * (1 - Math.abs(y + 2) / 65);
+          const width = breadth * .56 * (1 - Math.abs(y + 2) / 65);
           line([new THREE.Vector3(0, y, 10), new THREE.Vector3(side * width, y + 13, 9)], '#abc68b', .75);
         }
+        // Veins and blade share the same pose so neither side disappears into the leaf.
+        group.rotation.y = [-.25, .3, -.15][variant];
+        group.rotation.z = [-.1, .2, -.25][variant];
       }
       renderer.render(scene, camera); ctx.drawImage(renderer.domElement, 0, 0);
       group.traverse(o => { if (o instanceof THREE.Mesh) o.geometry.dispose(); });
-      materials.forEach(m => m.dispose());
+      materials.forEach(m => { if (m instanceof THREE.MeshBasicMaterial) m.map?.dispose(); m.dispose(); });
     } else {
       // The optional decoration never makes contact links depend on WebGL.
       const color = { softball: '#dedb8b', duck: '#587455', pig: '#dfa092', book: '#54745b', kopi: '#a27b52', leaf: '#34876b' }[kind];
       const gradient = ctx.createRadialGradient(95, 80, 10, 128, 128, 100);
       gradient.addColorStop(0, '#eee2bf'); gradient.addColorStop(.35, color); gradient.addColorStop(1, '#45583c');
-      ctx.fillStyle = gradient; ctx.beginPath(); ctx.ellipse(128, 128, kind === 'book' ? 72 : 92, 92, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = kind === 'softball' ? '#d5df69' : gradient; ctx.beginPath(); ctx.ellipse(128, 128, kind === 'book' ? 72 : 92, 92, 0, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#354735';
       if (kind === 'pig' || kind === 'duck') { ctx.beginPath(); ctx.arc(104, 110, 5, 0, 7); ctx.arc(151, 110, 5, 0, 7); ctx.fill(); }
     }
@@ -119,7 +144,8 @@ export function createToySprites(): Map<ToyKind, ToySprite> {
       for (let yy = y; yy <= Math.min(bottom, y + step - 1); yy++) for (let x = left; x <= right; x++) if (pixels[(yy * 256 + x) * 4 + 3] > 100) { l = Math.min(l, x); r = Math.max(r, x); }
       if (r >= l) bands.push({ left: l - left, right: r - left + 1, top: y - top, bottom: Math.min(bottom + 1, y + step) - top });
     }
-    output.set(kind, { canvas, bands });
+    const variants = output.get(kind) || [];
+    variants.push({ canvas, bands }); output.set(kind, variants);
   }
   renderer?.dispose(); renderer?.forceContextLoss();
   return output;

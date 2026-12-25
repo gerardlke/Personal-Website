@@ -10,7 +10,9 @@ export function createJourneyPlaneModel() {
   const glass = new THREE.MeshPhysicalMaterial({ color: '#27637a', roughness: .2, metalness: .3, clearcoat: 1 });
   const dark = new THREE.MeshStandardMaterial({ color: '#36382f', roughness: .7 });
   function ellipsoid(material: THREE.Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) {
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), material); mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); model.add(mesh); return mesh;
+    // At an 84px trail footprint (and a similarly small globe footprint),
+    // these curved parts do not need the terrain's mesh density.
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), material); mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); model.add(mesh); return mesh;
   }
   function wing(side: number, y: number, width: number, length: number) {
     const shape = new THREE.Shape(); shape.moveTo(.08 * side, y + length);

@@ -1,8 +1,8 @@
-﻿import { useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { ArrowRight, Check, RotateCcw, Network, FileText, Router } from 'lucide-react';
 import type { Project } from './content';
 
-const concepts = [
+export const concepts = [
   { title: 'Embeddings', text: 'A vector representation places related ideas close together.', source: 'Semantic search · sample notes', point: [-.7, -.25, .2], links: [1, 2], relation: 'represented in' },
   { title: 'Vector space', text: 'Concepts become points whose relative positions can be compared.', source: 'Linear algebra · sample notes', point: [.25, -.6, -.4], links: [0, 2, 3], relation: 'provides a space for' },
   { title: 'Similarity', text: 'Cosine similarity compares the directions of two vectors.', source: 'Semantic search · sample notes', point: [.7, .1, .3], links: [0, 1], relation: 'compares' },
@@ -10,7 +10,7 @@ const concepts = [
   { title: 'Concept map', text: 'A spatial view makes related concepts and their classified relationships explorable.', source: 'Learning systems · sample notes', point: [.5, .65, .6], links: [3], relation: 'visualises' },
 ];
 
-export function OnioneSandbox() {
+export function OnionSandbox() {
   const [selected, setSelected] = useState(0), [angle, setAngle] = useState(0);
   const [topic, setTopic] = useState('All topics'), [answer, setAnswer] = useState(false);
   const id = useId();
@@ -77,5 +77,5 @@ function TrafficSandbox() {
   return <div className="local-sandbox"><h3>Inspect a traffic scenario</h3><p className="sandbox-caption">Fictional camera summaries and a scripted planning exchange. No live feed or traffic prediction.</p><div className="sample-choices">{locations.map((name, i) => <button key={name} aria-pressed={camera === i} onClick={() => { setCamera(i); setDebate(false); }}>{name}</button>)}</div><div className="sandbox-result"><h4>{locations[camera]}</h4><p>{['Slow-moving traffic near a merging lane.', 'A stationary vehicle has been flagged for operator review.', 'Traffic is moving steadily in this example.'][camera]}</p><small>Sample observation · requires human verification</small></div><button className="project-action" onClick={() => setDebate(!debate)} aria-expanded={debate}>Compare planning perspectives <ArrowRight size={15}/></button>{debate && <div className="planning-dialogue"><p><strong>Proposal</strong>Review lane guidance and upstream information around this location.</p><p><strong>Feasibility review</strong>Check road geometry, incident history and demand before choosing an intervention. A single camera observation is insufficient.</p></div>}</div>;
 }
 export function ProjectSandbox({ project }: { project: Project }) {
-  return <><div className="sandbox-disclosure">Local interactive preview · sample data · resets when you leave</div>{project.id === 'onion' ? <OnioneSandbox/> : project.id === 'veasna' ? <VeasnaSandbox/> : project.id === 'rag' ? <RagSandbox/> : project.id === 'geekedin' ? <GeekedInSandbox/> : project.id === 'highlieter' ? <HighlighterSandbox/> : <TrafficSandbox/>}</>;
+  return <><div className="sandbox-disclosure">Local interactive preview · sample data · resets when you leave</div>{project.id === 'onion' ? <OnionSandbox/> : project.id === 'veasna' ? <VeasnaSandbox/> : project.id === 'rag' ? <RagSandbox/> : project.id === 'geekedin' ? <GeekedInSandbox/> : project.id === 'highlieter' ? <HighlighterSandbox/> : <TrafficSandbox/>}</>;
 }

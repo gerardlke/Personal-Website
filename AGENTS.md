@@ -31,8 +31,10 @@
 - Do not commit secrets or generated build/test output.
 
 ## Verify and document
+- Reflect changes in the relevant Markdown files before finishing; update `index.md` whenever its map, behavior notes, or commands are affected.
 - Never leave reusable project knowledge only in chat or assistant memory; save it in the repo before finishing.
 - Follow the knowledge-storage guide in `index.md` for decisions, findings, pitfalls, and unfinished work.
+- For responsibility transfers, use `.agents/skills/handover/SKILL.md` and keep `docs/handover.md` discoverable from `index.md`.
 - Update existing documentation first; link new topic notes from `index.md` so other chats can find them.
 - Record evidence and uncertainty, remove stale notes, and never save secrets or raw chat transcripts.
 - Choose checks for changed behavior; commands and test ownership are in `index.md`.

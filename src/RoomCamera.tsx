@@ -5,7 +5,7 @@ import { Box3, Vector3, PerspectiveCamera, Quaternion } from 'three';
 
 // Expand every side of the original pan box by 25% about its centre.
 const panBoundary = () => new Box3(new Vector3(-1.9375, 2.484375, -.5375), new Vector3(1.4375, 4.515625, .8375));
-export type RoomView = { target: [number, number, number]; width: number; height?: number; maxDistance?: number; normal?: [number,number,number]; fitWidth?: boolean; instant?: boolean };
+export type RoomView = { target: [number, number, number]; width: number; height?: number; minDistance?: number; maxDistance?: number; normal?: [number,number,number]; fitWidth?: boolean; instant?: boolean };
 export type CameraLimits = { left: boolean; right: boolean; up: boolean; down: boolean; near: boolean; far: boolean };
 export function RoomCamera({ view, reduced, engaged, control, exit, limits }: {
   view: RoomView | null; reduced: boolean; engaged: boolean;
@@ -72,7 +72,7 @@ export function RoomCamera({ view, reduced, engaged, control, exit, limits }: {
       const aspect = size.width / size.height;
       const distance = (view.fitWidth ? view.width / (2 * Math.tan(Math.PI / 9) * aspect) : Math.max(view.width / (2 * Math.tan(Math.PI / 9) * aspect), (view.height ?? view.width * .65) / (2 * Math.tan(Math.PI / 9)))) * 1.15;
       const [x, y, z] = view.target;
-      const actualDistance = Math.min(distance, view.maxDistance ?? Infinity);
+      const actualDistance = Math.max(view.minDistance ?? 0, Math.min(distance, view.maxDistance ?? Infinity));
       const fov = 2 * Math.atan(Math.tan(Math.PI / 9) * distance / actualDistance) * 180 / Math.PI;
       travel(new Vector3(...(view.normal ?? [0,0,1])).normalize().multiplyScalar(actualDistance).add(new Vector3(x,y,z)), new Vector3(x, y, z), fov);
     } else if (previousView.current && saved.current) {

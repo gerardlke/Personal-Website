@@ -1,28 +1,48 @@
+import { sectionEase } from './scrollMotion';
 import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 
 let cancelScroll: (() => void) | null = null;
 export function stopSectionScroll() { cancelScroll?.(); }
-export function setSectionNavigation(active: boolean) {
+export function setSectionNavigation(active: boolean, resettle = true) {
+  const wasActive = isSectionNavigating();
   document.documentElement.dataset.sectionNavigation = String(active);
   if (active) window.dispatchEvent(new Event('sectionnavigation'));
+  else if (wasActive && resettle) window.dispatchEvent(new Event('sectionnavigationend'));
 }
 export function isSectionNavigating() {
   return document.documentElement.dataset.sectionNavigation === 'true';
 }
 
-/** One interruptible slow-in / slow-out animation shared by links and the rail. */
-export function smoothScrollToSection(targetId: string) {
+// Match position and speed where the short acceleration meets the cubic coast.
+function headerEase(t: number) {
+  const ramp = .12;
+  const distance = 3 * ramp / (2 + ramp);
+  return t < ramp
+    ? distance * (t / ramp) ** 2
+    : 1 - (1 - distance) * ((1 - t) / (1 - ramp)) ** 3;
+}
+
+export function smoothScrollToSection(targetId: string, motion: 'standard' | 'header' = 'standard') {
   stopSectionScroll();
   const target = document.getElementById(targetId);
   const destination = targetId === 'home' ? 0 : (target?.getBoundingClientRect().top ?? 0) + scrollY;
+  smoothScrollToPosition(destination, motion);
+}
+
+/** Also supports the bottom edge of reading sections without temporary DOM anchors. */
+export function smoothScrollToPosition(destination: number, motion: 'standard' | 'header' = 'standard') {
+  stopSectionScroll();
   const targetY = Math.max(0, Math.min(document.documentElement.scrollHeight - innerHeight, destination));
   const from = scrollY;
-  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700;
+  const screens = Math.abs(targetY - from) / innerHeight;
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches || targetY === from ? 0
+    : motion === 'header' ? 1.3 * Math.min(1450, 900 + 90 * screens) : 460;
+  const ease = motion === 'header' ? headerEase : sectionEase;
   const start = performance.now();
   let frame = 0;
-  const cancel = () => {
+  const cancel = (event?: Event) => {
     cancelAnimationFrame(frame);
-    setSectionNavigation(false);
+    setSectionNavigation(false, !(event instanceof KeyboardEvent && event.key === 'Escape'));
     window.removeEventListener('wheel', cancel);
     window.removeEventListener('pointerdown', cancel);
     window.removeEventListener('touchmove', cancel);
@@ -30,7 +50,7 @@ export function smoothScrollToSection(targetId: string) {
     cancelScroll = null;
   };
   const key = (event: KeyboardEvent) => {
-    if (['Escape', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancel();
+    if (['Escape', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) cancel(event);
   };
   cancelScroll = cancel;
   setSectionNavigation(true);
@@ -39,8 +59,8 @@ export function smoothScrollToSection(targetId: string) {
   window.addEventListener('touchmove', cancel, { passive: true });
   window.addEventListener('keydown', key);
   const tick = (now: number) => {
-    const t = duration ? Math.min(1, (now - start) / duration) : 1;
-    const eased = t * t * t * (t * (t * 6 - 15) + 10);
+    const t = duration ? Math.max(0, Math.min(1, (now - start) / duration)) : 1;
+    const eased = ease(t);
     window.scrollTo({ top: from + (targetY - from) * eased, behavior: 'instant' });
     if (t < 1) frame = requestAnimationFrame(tick);
     else cancel();
@@ -52,12 +72,11 @@ export function smoothScrollToSection(targetId: string) {
    Section definitions — ordered top to bottom on the page
    ────────────────────────────────────────────────────────── */
 export const SECTIONS = [
-  { id: 'home',       label: 'Home',       desc: 'Home · Introduction' },
-  { id: 'desk',       label: '3D Room',    desc: 'Interactive 3D Room' },
-  { id: 'projects',   label: 'Projects',   desc: 'Ideas, put to work' },
-  { id: 'about',      label: 'About',      desc: 'Behind the code' },
-  { id: 'softball',   label: 'Softball',   desc: 'A different kind of field' },
-  { id: 'leadership', label: 'Leadership', desc: 'My leadership journey' },
+  { id: 'home',       label: 'Home',       desc: 'Home' },
+  { id: 'desk',       label: '3D Room',    desc: 'My Room in 3D' },
+  { id: 'projects',   label: 'Projects',   desc: 'Putting ideas to work' },
+  { id: 'about',      label: 'About',      desc: 'Past lifetimes' },
+  { id: 'leadership', label: 'Leadership', desc: 'Leadership' },
   { id: 'contact', label: "Let's connect!", desc: "Let's connect!" },
 ] as const;
 
@@ -95,26 +114,53 @@ export function SectionNav() {
 
   // Frame-accurate active section detection on scroll & resize
   useEffect(() => {
+    let frame = 0;
+    let tops: number[] = [];
+    let walkthroughEnd = 0;
+    const walkthrough = SECTIONS.findIndex(section => section.id === 'about');
+    const measure = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      tops = SECTIONS.map(sec => sec.id === 'home' ? 0 : Math.min(max, (document.getElementById(sec.id)?.getBoundingClientRect().top ?? 0) + scrollY));
+      walkthroughEnd = tops[walkthrough] + Math.max(0, (document.getElementById('about')?.offsetHeight ?? 0) - innerHeight);
+      schedule();
+    };
     const updateActive = () => {
+      frame = 0;
       if (drag.current) return;
-      const tops = SECTIONS.map(sec => sec.id === 'home' ? 0 : Math.min(document.documentElement.scrollHeight - innerHeight, (document.getElementById(sec.id)?.getBoundingClientRect().top ?? 0) + scrollY));
       let index = 0;
       while (index < tops.length - 2 && scrollY > tops[index + 1]) index++;
-      const position = Math.max(0, Math.min(tops.length - 1, index + (scrollY - tops[index]) / Math.max(1, tops[index + 1] - tops[index])));
+      const start = index === walkthrough ? walkthroughEnd : tops[index];
+      const position = Math.min(tops.length - 1, index + Math.max(0, scrollY - start) / Math.max(1, tops[index + 1] - start));
       setMarker(position);
       setActiveIdx(Math.round(position));
     };
 
-    updateActive();
-    window.addEventListener('scroll', updateActive, { passive: true });
-    window.addEventListener('resize', updateActive, { passive: true });
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(updateActive); };
+    measure();
+    const layout = new ResizeObserver(measure);
+    const observeLayout = () => {
+      layout.disconnect();
+      document.querySelectorAll('main, .site-header, .intro, .section-buffer, main > section, .portfolio > section').forEach(element => layout.observe(element));
+      measure();
+    };
+    observeLayout();
+    // The lazy room replaces an equal-height placeholder, which need not
+    // trigger a resize. Refresh its cached stop and observe the new section.
+    const structure = new MutationObserver(observeLayout);
+    const main = document.querySelector('main');
+    if (main) structure.observe(main, { childList: true });
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
 
     return () => {
       stopSectionScroll();
       clearTimeout(clickTimeout.current);
       setSectionNavigation(false);
-      window.removeEventListener('scroll', updateActive);
-      window.removeEventListener('resize', updateActive);
+      layout.disconnect();
+      structure.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measure);
     };
   }, []);
 
@@ -216,7 +262,13 @@ export function SectionNav() {
             onKeyDown={event => {
               const next = event.key === 'Home' ? 0 : event.key === 'End' ? SECTIONS.length - 1 : ['ArrowDown', 'ArrowRight', 'PageDown'].includes(event.key) ? activeIdx + 1 : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(event.key) ? activeIdx - 1 : null;
               if (next !== null) { event.preventDefault(); event.stopPropagation(); goTo(next); }
-            }}><span /></button>
+            }}>
+            <span className="section-nav-grip" />
+            <span className="section-nav-tab" aria-hidden="true">
+              <span className="section-nav-tab-idx">{String(activeIdx + 1).padStart(2, '0')}</span>
+              <span className="section-nav-tab-label">{SECTIONS[activeIdx].desc}</span>
+            </span>
+          </button>
           {SECTIONS.map((sec, i) => {
             const isActive = i === activeIdx;
             return (

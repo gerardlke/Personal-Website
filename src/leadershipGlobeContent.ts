@@ -5,6 +5,8 @@ export type LeadershipContinent = {
 export type LeadershipPhoto = {
   id: string; groupId: string; title: string; description: string;
   image?: string; alt?: string; aspectRatio: number;
+  /** Local calendar date, YYYY-MM-DD. Omit for a visibly provisional date. */
+  takenOn?: string;
   /** Visual staging only; groupId remains the factual association. */
   placementId?: string;
 };

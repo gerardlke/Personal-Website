@@ -1,18 +1,20 @@
 import funFacts from '../fun-facts.json';
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { ArrowDown, ArrowUpRight, Code2, Github, Heart, X } from 'lucide-react';
-import { contacts, type SectionId } from './content';
+import { ArrowDown, ArrowUpRight, Code2, Github, Linkedin, Mail, CircleUserRound, Heart, X } from 'lucide-react';
+import { profile, contacts, type SectionId } from './content';
 import { asset } from './assets';
 import { track, trackVisit } from './analytics';
-import { AboutContent, AnalyticsView, ContactCard, LeadershipBoard, ProjectBrowser, SoftballContent } from './Experiences';
+import { AboutContent, AnalyticsView, ContactCard, LeadershipBoard, ProjectBrowser, SoftballContent, WorkHistory } from './Experiences';
 import { FloatingBubble } from './FloatingBubble';
 import { ProjectsDeck } from './ProjectsDeck';
 import { CustomCursor } from './CustomCursor';
 import { SectionNav, smoothScrollToSection } from './SectionNavigator';
 import { useSectionMagnet } from './useSectionMagnet';
+import { useViscousScroll } from './useViscousScroll';
 import { ContactPresentation } from './ContactPresentation';
 import { ContactFinale } from './ContactFinale';
 import { LeadershipGlobe } from './LeadershipGlobe';
+import { SectionBuffer } from './SectionBuffer';
 const RoomScene = lazy(() => import('./RoomScene'));
 const ResumePaper = lazy(() => import('./ResumePaper'));
 type ObjectId = SectionId | 'kopi' | 'analytics';
@@ -32,6 +34,7 @@ function activeFromHash(): ObjectId | null {
 export default function App() {
   const [active, setActive] = useState<ObjectId | null>(activeFromHash);
   useSectionMagnet(Boolean(active));
+  useViscousScroll(Boolean(active));
   const [origin, setOrigin] = useState({ x: 0, y: 0 });
   const [projectStart, setProjectStart] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -39,6 +42,7 @@ export default function App() {
   const opener = useRef<HTMLElement | null>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const [contactDismissed, setContactDismissed] = useState(false);
   const object = objects.find(item => item.id === active);
 
   useEffect(() => {
@@ -47,14 +51,22 @@ export default function App() {
     const updateHeaderHeight = () => {
       const h = header.offsetHeight;
       document.documentElement.style.setProperty('--site-header-height', `${h}px`);
+      // Explicit pixel values give CSS transitions a before/after value.
+      // Viewport-unit expressions alone are re-resolved instantly on resize.
+      if (!window.visualViewport || window.visualViewport.scale === 1) {
+        document.documentElement.style.setProperty('--fluid-vw', `${innerWidth / 100}px`);
+        document.documentElement.style.setProperty('--fluid-vh', `${(window.visualViewport?.height ?? innerHeight) / 100}px`);
+      }
     };
     updateHeaderHeight();
     const ro = new ResizeObserver(updateHeaderHeight);
     ro.observe(header);
     window.addEventListener('resize', updateHeaderHeight);
+    window.visualViewport?.addEventListener('resize', updateHeaderHeight);
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', updateHeaderHeight);
+      window.visualViewport?.removeEventListener('resize', updateHeaderHeight);
     };
   }, []);
   useEffect(() => {
@@ -104,61 +116,71 @@ export default function App() {
     <SectionNav />
     <a className="skip-link" href="#portfolio" onClick={(e) => { e.preventDefault(); smoothScrollToSection('portfolio'); }}>Skip the room, read the portfolio</a>
     <header ref={headerRef} className="site-header" id="home">
-      <a className="wordmark" href="#home" onClick={(e) => { e.preventDefault(); smoothScrollToSection('home'); }} aria-label="Gerard Lum, home">gerard<span>.</span></a>
+      <button type="button" className="wordmark" onClick={() => smoothScrollToSection('home', 'header')} aria-label="Gerard Lum, home">gerard</button>
       <nav aria-label="Main navigation">
-        <a href="#projects" onClick={(e) => { e.preventDefault(); smoothScrollToSection('projects'); }}>Projects</a>
-        <a href="#about" onClick={(e) => { e.preventDefault(); smoothScrollToSection('about'); }}>About</a>
-        <a href="#resume" onClick={(e) => { e.preventDefault(); smoothScrollToSection('resume'); }}>Résumé</a>
-        <a href="#contact" onClick={(e) => { e.preventDefault(); smoothScrollToSection('contact'); }}>Let’s talk <ArrowUpRight size={14}/></a>
+        <button type="button" onClick={() => smoothScrollToSection('projects', 'header')}>Projects</button>
+        <button type="button" onClick={() => smoothScrollToSection('about', 'header')}>Experiences</button>
+        <button type="button" onClick={() => smoothScrollToSection('leadership', 'header')}>Leadership</button>
       </nav>
-      <a className="header-github" href={contacts.github} target="_blank" rel="noreferrer" aria-label="Gerard’s GitHub"><Github size={18}/></a>
+      <div className="header-contact" data-dismissed={contactDismissed || undefined}
+        onPointerEnter={() => setContactDismissed(false)} onFocus={() => setContactDismissed(false)}>
+        <button type="button" className="header-contact-front" aria-label="Go to contact section" onClick={() => {
+          setContactDismissed(true);
+          smoothScrollToSection('contact', 'header');
+        }}><CircleUserRound size={28} strokeWidth={1.08}/></button>
+        <div className="header-contact-back" inert={contactDismissed} aria-label="Direct contact links">
+          <button type="button" onClick={() => window.open(contacts.github, '_blank', 'noopener,noreferrer')} aria-label="GitHub"><Github size={19}/></button>
+          <button type="button" onClick={() => window.open(contacts.linkedin, '_blank', 'noopener,noreferrer')} aria-label="LinkedIn"><Linkedin size={19}/></button>
+          <button type="button" onClick={() => { window.location.href = `mailto:${contacts.email}`; }} aria-label="Gmail"><Mail size={19}/></button>
+        </div>
+      </div>
     </header>
     <main>
       <section className="intro content-width" aria-labelledby="intro-title">
         <div className="intro-copy">
-          <h1 id="intro-title">A little of <em>my world.</em></h1>
-          <p className="intro-role"><Code2 size={18}/> Aspiring AI / Backend Software Developer</p>
-          <p>I’m Gerard. I build things, bring people together,<br className="desktop-break"/> and spend a fair bit of time on the softball field.</p>
-          <a className="intro-scroll" href="#portfolio" onClick={(e) => { e.preventDefault(); smoothScrollToSection('desk'); }}>Explore the room, or keep scrolling <ArrowDown size={16}/></a>
+          <h1 id="intro-title">A little <em>about me</em></h1>
+          <p className="intro-role"><Code2 size={18}/> {profile.role}</p>
+          <p>{profile.intro[0]}<br className="desktop-break"/> {profile.intro[1]}</p>
+          <a className="intro-scroll" href="#portfolio" onClick={(e) => { e.preventDefault(); smoothScrollToSection('desk'); }}>Click to explore my life through my room, or just keep scrolling<ArrowDown size={16}/></a>
         </div>
         <figure className="portrait">
           <div ref={photoRef} className="portrait-photo-frame">
             <img
               src={asset('assets/gerard-800.jpg')}
               srcSet={`${asset('assets/gerard-440.jpg')} 1x, ${asset('assets/gerard-800.jpg')} 2x`}
-              alt="Gerard Lum smiling, wearing glasses and a black polo shirt"
+              alt="A recent, and VERY handsome, portfolio picture of myself"
               width="220"
               height="220"
             />
           </div>
           <figcaption className="sr-only">Hi, I’m Gerard. Nice to meet you.</figcaption>
         </figure>
+        <FloatingBubble photoRef={photoRef} />
       </section>
-      <FloatingBubble photoRef={photoRef} />
+      <SectionBuffer variant="home-room" />
       <Suspense fallback={<div className="room-placeholder">Opening the room?</div>}><RoomScene onFallback={(id, element) => open(id, element)}/></Suspense>
+      <SectionBuffer variant="room-projects" />
       <div className="portfolio" id="portfolio">
         <section className="portfolio-section content-width" id="projects">
           <div className="section-title">
             <h2>Ideas, <em>put to work.</em></h2>
-            <p>Useful systems. Thoughtful interfaces.<br/>A few things I’m building.</p>
+            <p>A curated showcase of <em>innovation, design, and purpose</em>.</p>
           </div>
           <ProjectsDeck />
         </section>
+        <SectionBuffer variant="projects-about" />
         <section className="portfolio-section about-section content-width" id="about">
-          <div className="section-title"><h2>The person<br/><em>behind the code.</em></h2><p>A curious mind, a practical streak,<br/>and a lot left to learn.</p></div>
-          <AboutContent/>
+          <WorkHistory/>
         </section>
-        <section className="portfolio-section softball-section content-width" id="softball">
-          <div className="section-title"><h2>A different<br/><em>kind of field.</em></h2><span className="section-note">Away from the keyboard</span></div>
-          <SoftballContent/>
-        </section>
+        <SectionBuffer variant="about-leadership" />
         <section className="portfolio-section leadership-section" id="leadership">
           <LeadershipGlobe/>
         </section>
+        <SectionBuffer variant="leadership-contact" />
         <section className="portfolio-section contact-section" id="contact">
           <span id="resume" className="resume-anchor" aria-hidden="true"/>
           <ContactPresentation>
-            <div className="section-title"><h2>Let's <em>connect!</em></h2><p>An idea, an opportunity,<br/>or simply a hello.</p></div>
+            <div className="section-title"><h2>Let's <em>connect!</em></h2><p>{profile.invitation[0]} <span className="contact-invitation-tail">{profile.invitation[1]}</span></p></div>
             <div className="contact-composition">
               <ContactCard showResume/>
             </div>
@@ -174,7 +196,7 @@ export default function App() {
         {active === 'projects' && <ProjectBrowser initialTab={projectStart}/>}
         {active === 'resume' && <Suspense fallback={<p className="load-state">Unfolding the paper…</p>}><ResumePaper/></Suspense>}
         {active === 'leadership' && <LeadershipBoard/>}{active === 'contact' && <ContactCard/>}
-        {active === 'about' && <div className="notebook-view"><h2>Hello, I’m Gerard.</h2><p className="notebook-role">Aspiring AI / Backend Software Developer</p><AboutContent/></div>}
+        {active === 'about' && <div className="notebook-view"><h2>Hello, I’m Gerard.</h2><p className="notebook-role">{profile.role}</p><AboutContent/></div>}
         {active === 'softball' && <div className="softball-view"><h2>A different kind of field.</h2><SoftballContent/></div>}
         {active === 'kopi' && <div className="kopi-experience"><div className="kopi-bubble"><img src={asset('assets/gerard.jpg')} alt=""/><div><strong>gerard</strong><p>{funFacts.facts.kopi.text}</p></div><Heart size={18}/></div><div className="kopi-photo" role="img" aria-label="A glass of iced kopi C with less sugar" style={{ backgroundImage: `url("${asset('assets/desk-kopi.png')}")` }}/><p className="kopi-caption">{funFacts.facts.kopi.note}</p></div>}
         {active === 'analytics' && <AnalyticsView/>}

@@ -1,6 +1,14 @@
 ﻿import { useRef } from 'react';
-import { Image } from 'lucide-react';
-import { milestones } from './Experiences';
+import { asset } from './assets';
+import { leadershipPhotos } from './leadershipGlobeContent';
+import { PhotoLettering } from './PhotoLettering';
+
+const poses = [
+  { x: 179, y: 170, width: 279, angle: -7 },
+  { x: 474, y: 231, width: 328, angle: 2 },
+  { x: 775, y: 159, width: 270, angle: 7 },
+];
+export const prints = leadershipPhotos.filter(photo => photo.image).slice(0, poses.length);
 
 export type BoardFocus = { x:number; y:number; selected:number; instant?:boolean };
 export function RoomBoard({focus,onFocus}:{focus:BoardFocus|null;onFocus:(focus:BoardFocus|null)=>void}){
@@ -16,8 +24,17 @@ export function RoomBoard({focus,onFocus}:{focus:BoardFocus|null;onFocus:(focus:
  onPointerUp={()=>{suppressClick.current=!!drag.current?.moved;drag.current=null}}
  onPointerCancel={()=>{drag.current=null;suppressClick.current=false}}>
  <div className="polaroid-wall">
- <svg viewBox="0 0 950 410" aria-hidden="true"><path d="M15 40 Q475 105 935 40 M15 218 Q475 280 935 218" fill="none" stroke="#efe1bd" strokeWidth="3"/></svg>
- {Array.from({length:12},(_,i)=>{const m=milestones[i%4];return <button className="room-polaroid" key={i} style={{left:25+i%6*154,top:45+Math.floor(i/6)*178,rotate:`${(i%3-1)*4}deg`}} aria-label={`Zoom polaroid ${i+1}: ${m.title}`} onClick={()=>{if(suppressClick.current){suppressClick.current=false;return}onFocus({x:90+i%6*154,y:120+Math.floor(i/6)*178,selected:i})}}><i className="photo-pin"/><span className="polaroid-photo">{m.image?<img src={m.image} alt={m.alt}/>:<><Image size={22}/><small>Photo to come</small></>}</span><strong>{m.title}</strong><small>{m.place}</small></button>})}
+ {prints.map((photo,i)=>{
+   const {x,y,width,angle}=poses[i];
+   return <button className="room-polaroid" key={photo.id}
+     style={{left:x-width/2,top:y-((width-22)/photo.aspectRatio+58)/2,width,transform:'rotate('+angle+'deg)',zIndex:i===1?2:1}}
+     aria-label={'Zoom polaroid '+(i+1)+': '+photo.title}
+     onClick={()=>{if(suppressClick.current){suppressClick.current=false;return}onFocus({x,y,selected:i})}}>
+     <i className="photo-pin"/>
+     <span className="polaroid-photo" style={{aspectRatio:photo.aspectRatio}}><img src={asset(photo.image!)} alt={photo.alt} draggable={false}/></span>
+     <PhotoLettering title={photo.title} closing={false} still/>
+   </button>
+ })}
  </div>
  </div>
 }

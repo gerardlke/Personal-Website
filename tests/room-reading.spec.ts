@@ -16,7 +16,7 @@ test('document framing, sharp PDF and physical corkboard zoom', async ({page})=>
  await room.locator('[data-item=leadership]').click();
  const board=room.locator('.room-pinboard');
  const before=(await board.boundingBox())!;
- await room.getByRole('button',{name:'Zoom polaroid 3: Giving time',exact:true}).click();
+ await room.getByRole('button',{name:'Zoom polaroid 3: Behind the scenes',exact:true}).click();
  await expect.poll(async()=>(await board.boundingBox())!.width).toBeGreaterThan(before.width*1.5);
  expect(await room.locator('.polaroid-wall').evaluate(el=>getComputedStyle(el).transform)).toBe('none');
  await board.focus();await page.keyboard.press('ArrowRight');

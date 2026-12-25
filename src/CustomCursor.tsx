@@ -1,115 +1,123 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+
+const nativeControls = 'dialog[open], input, textarea, select, [contenteditable]:not([contenteditable=false]), video[controls], audio[controls], iframe, :disabled, [aria-disabled=true]';
+const draggable = '[data-draggable=true], [role=slider], .floating-3d-bubble, .floating-project, .lg-canvas, [data-toy-held=true]';
+const actions = 'button, a[href], summary, [role=button], [role=tab], .interactive-hover, .portrait-photo-frame, .contact-card, .lg-comment, [data-interactive], .showcase-third-cell, .clinic-route-interactive li';
 
 export function CustomCursor() {
-  const [isHovering, setIsHovering] = useState(false);
-  const [isClicking, setIsClicking] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
-
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
-
-  const mousePos = useRef({ x: -100, y: -100 });
-  const ringPos = useRef({ x: -100, y: -100 });
-  const animFrameId = useRef<number | null>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Only enable on fine pointer devices (desktop with mouse)
-    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      return;
-    }
+    const layer = layerRef.current!;
+    const point = layer.querySelector<HTMLElement>('.custom-cursor-point')!;
+    const ring = layer.querySelector<HTMLElement>('.custom-cursor-ring')!;
+    const mouse = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none)');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let target: Element | null = null;
+    let room: HTMLElement | null = null;
+    let x = 0, y = 0, ringX = 0, ringY = 0;
+    let frame = 0, last = 0, moved = false;
+    let showcase = false, native = false;
 
-    document.body.classList.add('has-custom-cursor');
-
-    function onMouseMove(e: PointerEvent) {
-      if (e.pointerType === 'touch') return;
-      mousePos.current = { x: e.clientX, y: e.clientY };
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
-      }
-
-      setIsVisible(true);
-
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.closest(
-          'button, a, input, textarea, select, [role="button"], [tabindex], ' +
-          '.interactive-hover, .portrait-photo-frame, .floating-3d-bubble, ' +
-          '.room-stage, .section-v-arrow, [data-interactive]'
-        ) !== null ||
-          target.tagName.toLowerCase() === 'canvas')
-      ) {
-        setIsHovering(true);
-      } else {
-        setIsHovering(false);
-      }
-    }
-
-    function onMouseDown() {
-      setIsClicking(true);
-    }
-
-    function onMouseUp() {
-      setIsClicking(false);
-    }
-
-    function onMouseLeave() {
-      setIsVisible(false);
-    }
-
-    function onMouseEnter() {
-      setIsVisible(true);
-    }
-
-    window.addEventListener('pointermove', onMouseMove, { passive: true });
-    window.addEventListener('pointerdown', onMouseDown, { passive: true });
-    window.addEventListener('pointerup', onMouseUp, { passive: true });
-    document.addEventListener('mouseleave', onMouseLeave);
-    document.addEventListener('mouseenter', onMouseEnter);
-
-    // Ultra-smooth follower loop using requestAnimationFrame directly on the DOM
-    function renderLoop() {
-      // Smooth linear interpolation for ring
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.18;
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.18;
-
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
-      }
-
-      animFrameId.current = requestAnimationFrame(renderLoop);
-    }
-
-    animFrameId.current = requestAnimationFrame(renderLoop);
-
-    return () => {
+    function reset() {
+      if (frame) cancelAnimationFrame(frame);
+      frame = last = 0;
+      target = null;
+      layer.hidden = true;
+      delete layer.dataset.pressed;
       document.body.classList.remove('has-custom-cursor');
-      window.removeEventListener('pointermove', onMouseMove);
-      window.removeEventListener('pointerdown', onMouseDown);
-      window.removeEventListener('pointerup', onMouseUp);
-      document.removeEventListener('mouseleave', onMouseLeave);
-      document.removeEventListener('mouseenter', onMouseEnter);
-      if (animFrameId.current) cancelAnimationFrame(animFrameId.current);
-    };
+    }
+
+    function draw(now: number) {
+      frame = 0;
+      if (moved) {
+        point.style.transform = `translate3d(${x}px,${y}px,0)`;
+        // The 3D room hit-tests different objects on the same canvas.
+        if (room) setMode(room.style.cursor === 'pointer' ? 'action' : room.style.cursor === 'grab' ? 'drag' : 'default');
+        moved = false;
+      }
+      if (!showcase) {
+        const dx = ringX - x, dy = ringY - y;
+        const distance = Math.hypot(dx, dy);
+        // Keep the tip inside the halo, independent of input or display frequency.
+        const trail = !last || reduced.matches ? 0 : Math.min(10, distance * Math.exp(-(now - last) / 42));
+        const fraction = trail > .2 ? trail / distance : 0;
+        ringX = x + dx * fraction;
+        ringY = y + dy * fraction;
+        ring.style.transform = `translate3d(${ringX}px,${ringY}px,0)`;
+        if (fraction) frame = requestAnimationFrame(draw);
+      }
+      last = now;
+      if (layer.hidden) {
+        layer.hidden = false;
+        document.body.classList.add('has-custom-cursor');
+      }
+    }
+
+    function setMode(mode: 'drag' | 'action' | 'default') {
+      if (layer.dataset.mode !== mode) layer.dataset.mode = mode;
+    }
+
+    function track(event: PointerEvent) {
+      if (event.pointerType !== 'mouse' || !mouse.matches) {
+        if (!layer.hidden || frame) reset();
+        return;
+      }
+      const next = event.target;
+      if (!(next instanceof Element)) return;
+      if (next !== target || event.type === 'pointerover') {
+        native = Boolean(next.closest(nativeControls));
+        if (native) {
+          reset();
+          target = next;
+          return;
+        }
+        target = next;
+        const arrow = Boolean(next.closest('.project-modal-backdrop, .room-project-deck'));
+        if (showcase !== arrow) {
+          showcase = arrow;
+          layer.dataset.showcase = String(arrow);
+          last = 0;
+        }
+        room = !arrow && next instanceof HTMLCanvasElement ? next.closest<HTMLElement>('.room-stage') : null;
+        if (!room) setMode(next.closest(draggable) ? 'drag' : next.closest(actions) ? 'action' : 'default');
+      }
+      if (native) return;
+      if (event.type === 'pointerdown') layer.dataset.pressed = 'true';
+      if (event.type === 'pointerup') delete layer.dataset.pressed;
+      x = event.clientX;
+      y = event.clientY;
+      moved = true;
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    function keyboard(event: KeyboardEvent) {
+      if (event.key === 'Tab' || event.key === 'Escape') reset();
+    }
+    const controller = new AbortController();
+    const options = { passive: true, capture: true, signal: controller.signal };
+    for (const type of ['pointermove', 'pointerover', 'pointerdown', 'pointerup'] as const) {
+      window.addEventListener(type, track, options);
+    }
+    window.addEventListener('keydown', keyboard, options);
+    window.addEventListener('pointercancel', reset, options);
+    window.addEventListener('blur', reset, { signal: controller.signal });
+    document.addEventListener('mouseleave', reset, { signal: controller.signal });
+    document.addEventListener('visibilitychange', reset, options);
+    mouse.addEventListener('change', reset, options);
+    return () => { controller.abort(); reset(); };
   }, []);
 
-  if (!isVisible) return null;
-
   return (
-    <div className="custom-cursor-layer" aria-hidden="true">
-      {/* Outer trailing magnetic ring */}
-      <div
-        ref={ringRef}
-        className={`custom-cursor-ring ${isHovering ? 'is-hovering' : ''} ${isClicking ? 'is-clicking' : ''}`}
-      >
-        <span className="ring-inner-visual" />
+    <div ref={layerRef} className="custom-cursor-layer" hidden aria-hidden="true">
+      <div className="custom-cursor-ring"><span className="ring-inner-visual" /></div>
+      <div className="custom-cursor-point">
+        <div className="custom-cursor-dot" />
+        <svg className="custom-cursor-2d" viewBox="0 0 28 32" width="28" height="32">
+          <path d="M2.5 2.5L2.5 26.2L8.9 20.1L13.3 29.3L17.4 27.3L13.1 18.2L22.5 18.2L2.5 2.5Z"
+            strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round" />
+        </svg>
       </div>
-
-      {/* Inner precise dot */}
-      <div
-        ref={dotRef}
-        className={`custom-cursor-dot ${isHovering ? 'is-hovering' : ''}`}
-      />
     </div>
   );
 }

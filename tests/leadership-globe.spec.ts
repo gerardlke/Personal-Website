@@ -59,13 +59,14 @@ test('a canvas photo enters inspection, stays on the visible hemisphere, and clo
   if (box.width >= 1200) expect(hidden).toBeLessThan(.32);
   await expect(page.locator('.lg-trail')).toHaveCSS('opacity', '1');
   await expect(page.getByRole('button', { name: 'Catholic High', exact: true })).toBeVisible();
-  // Check the settled sign, after its independent slack-rope bounce finishes.
-  await expect(page.locator('.lg-sign')).toHaveCSS('transform', 'none');
+  // Measure the settled comment after the entrance bounce.
+  await expect(page.locator('.lg-comment-pop')).toHaveCSS('transform', 'none');
   const story = await page.locator('.lg-sign').boundingBox();
   const labels = await page.locator('.lg-station-label').evaluateAll(nodes => nodes.map(node => { const b = node.getBoundingClientRect(); return { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; }));
   expect(labels.some(b => b.right > story!.x && b.x < story!.x + story!.width && b.bottom > story!.y && b.y < story!.y + story!.height)).toBeFalsy();
-  if (box.width >= 600) expect(story!.x + story!.width).toBeLessThan(activeBounds[0] - activeRadius * 1.045);
-  else expect(story!.y + story!.height).toBeLessThan(activeBounds[1] - activeRadius * 1.045);
+  const paper = (await page.locator('.lg-print-hit').boundingBox())!;
+  if (box.width >= 600) expect(story!.x).toBeGreaterThan(paper.x + paper.width);
+  else expect(story!.y).toBeGreaterThan(paper.y + paper.height);
   // The selected print's center remains comfortably inside the left hemisphere.
   const selectedPoint = await firstPhotoCenter(globe);
   expect(selectedPoint.x).toBeGreaterThan(box.width * .4); expect(selectedPoint.x).toBeLessThan(box.width - 12);
@@ -73,8 +74,8 @@ test('a canvas photo enters inspection, stays on the visible hemisphere, and clo
   await expect(page.getByRole('button', { name: 'Close photograph' })).toBeFocused();
   await page.keyboard.press('Escape'); await expect(page.locator('.lg-sign')).toHaveCount(0);
   await expect(globe).toBeFocused(); await expect(globe).toHaveAttribute('data-framing', '0.000');
-  const restored = (await globe.getAttribute('data-globe-bounds'))!.split(',').map(Number);
-  expect(restored[0]).toBeCloseTo(cx, 0);
+  // The phone trail finishes resizing independently of the camera's return.
+  await expect.poll(async () => Number((await globe.getAttribute('data-globe-bounds'))!.split(',')[0])).toBeCloseTo(cx, 0);
 });
 
 test('drag uses friction, does not inspect, and wheel retains page scrolling', async ({ page, isMobile }) => {
@@ -225,7 +226,7 @@ test('reduced motion and resizing preserve inspection and ordinary section exits
   await expect(globe).toHaveAttribute('data-state', 'active'); await expect(page.locator('.lg-sign')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768);
   await page.keyboard.press('Escape');
-  const contact = page.getByRole('button', { name: 'Section 7 of 7:' }); await contact.focus(); await contact.press('Enter');
+  const contact = page.getByRole('button', { name: 'Section 6 of 6:' }); await contact.focus(); await contact.press('Enter');
   await expect.poll(() => page.locator('#contact').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
 });
 

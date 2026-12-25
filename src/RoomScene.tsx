@@ -1,10 +1,12 @@
 import { Component, Suspense, createContext, useContext, lazy, useEffect, useRef, useState, useMemo, useCallback, useLayoutEffect, type ReactNode } from 'react';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Html, RoundedBox, CameraControlsImpl } from '@react-three/drei';
-import { Group, MathUtils, Vector3 } from 'three';
+import { BoxGeometry, Color, Float32BufferAttribute, Group, MathUtils, Matrix4, Vector3 } from 'three';
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, RotateCcw, MousePointer2, ZoomIn, ZoomOut, Sun, Moon } from 'lucide-react';
-import { ContactCard, SoftballContent, milestones } from './Experiences';
-import { type SectionId } from './content';
+import { SoftballContent } from './Experiences';
+import { ContactDetails } from './ContactBusinessCard';
+import { asset } from './assets';
+import { bookPages, type SectionId } from './content';
 import { track } from './analytics';
 import './RoomScene.css';
 import funFacts from '../fun-facts.json';
@@ -15,7 +17,7 @@ import { PlushBed, RoomShelf } from './RoomFurnishings';
 import { roomAlbums } from './roomAlbums';
 import { ProjectsDeck } from './ProjectsDeck';
 import { DetailedKeyboard } from './RoomKeyboard';
-import { RoomBoard, type BoardFocus } from './RoomBoard';
+import { RoomBoard, prints, type BoardFocus } from './RoomBoard';
 import { useRoomMagnet } from './useRoomMagnet';
 import { RoomMaterials, useRoomMaterial } from './RoomMaterials';
 
@@ -30,7 +32,7 @@ const items: { id: Item; label: string }[] = [{ id: 'projects', label: 'Monitor'
 const anchors = {
   monitor: [.1, 3.575, .04] as V3,
   board: [.1, 5.195, -.7] as V3,
-  contact: [2.05, 2.575, .945] as V3,
+  contact: [2.05, 2.575, 1.034] as V3,
   kopi: [2.5, 2.575, -.34] as V3,
   bookOpen: [-1.1, 2.335, 1.13] as V3,
 };
@@ -45,12 +47,6 @@ const views: Record<Item, { target: V3; width: number }> = {
   softball: { target: [4.6, 3.8, .05], width: 5.25 },
   kopi: { target: [3.02, 2.8, -.25], width: 1.95 },
 };
-const bookPages = [
-  { title: 'Hello, I’m Gerard.', heading: 'A curious mind. A practical streak.', text: 'I’m studying Computer Science at NUS, and working towards a career in AI and backend software development.', note: 'NUS · Computer Science · 2025–2029' },
-  { title: 'Behind the code.', heading: 'Making ideas useful.', text: 'From computer vision work in the SAF to software development at DSO and Accenture, I enjoy turning complex problems into systems people can use.', note: 'Python · JavaScript · SQL · AI' },
-  { title: 'Away from the desk.', heading: 'Better with a team.', text: 'Softball has been part of my life since school. Today, I’m a captain and coach at Temasek Hall, planning training and helping players find their footing.', note: 'Softball · Leadership · Community' },
-];
-
 function Box({ p, s, color = '#e8e2d6', radius = .025, ...props }: { p: V3; s: V3; color?: string; radius?: number; rotation?: V3 }) {
   const material = useRoomMaterial(color);
   return <RoundedBox args={s} radius={radius} smoothness={2} position={p} castShadow receiveShadow {...props}><primitive object={material} attach="material" dispose={null}/></RoundedBox>;
@@ -59,19 +55,46 @@ function Sphere({ p, s, color }: { p: V3; s: V3; color: string }) {
   return <mesh position={p} scale={s} castShadow><sphereGeometry args={[1, 24, 16]}/><meshStandardMaterial color={color} roughness={.85}/></mesh>;
 }
 
-function Surface({ p, width, height, worldWidth, children, rotation, enabled = true, occlude = true }: { occlude?: boolean; p: V3; width: number; height: number; worldWidth: number; children: ReactNode; enabled?: boolean; rotation?: V3 }) {
+function Surface({ p, width, height, worldWidth, children, rotation, enabled = true, occlude = true, fixed = false }: { fixed?: boolean; occlude?: boolean; p: V3; width: number; height: number; worldWidth: number; children: ReactNode; enabled?: boolean; rotation?: V3 }) {
   const focused = useContext(FocusedSurface);
   const { size } = useThree();
   const plane = useRef<Group>(null!);
+  const projection = useMemo(() => new Matrix4(), []);
+  const previous = useMemo(() => ({ matrix: new Matrix4(), width: 0, height: 0, scale: 0 }), []);
   const content = useRef<HTMLDivElement>(null);
   const last = useRef({ x: 0, y: 0, width: 0, stable: 0 });
   const corners = useMemo(() => Array.from({length:4}, () => new Vector3()), []);
   useLayoutEffect(() => {
     const wrapper = content.current?.closest<HTMLElement>('.room-html');
-    if (wrapper) wrapper.dataset.nativeReading = 'false';
+    if (wrapper) {
+      wrapper.dataset.nativeReading = 'false';
+    }
     last.current.stable = 0;
-  }, [focused, enabled, width, height]);
+  }, [focused, enabled, width, height, fixed]);
   useFrame(({camera, size, invalidate}) => {
+    if (fixed) {
+      const el = content.current;
+      if (!el || !plane.current) return;
+      camera.updateMatrixWorld();
+      plane.current.updateWorldMatrix(true, false);
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).multiply(plane.current.matrixWorld);
+      // Map CSS pixels into clip coordinates, then viewport pixels. Flatten depth
+      // here so painting and pointer hit testing share one perspective divide.
+      const m = projection.elements;
+      const sx = size.width / 2, sy = size.height / 2, scale = worldWidth / width;
+      if (previous.width === size.width && previous.height === size.height &&
+          previous.scale === scale && previous.matrix.equals(projection)) return;
+      previous.width = size.width;
+      previous.height = size.height;
+      previous.scale = scale;
+      previous.matrix.copy(projection);
+      const column = (i: number, k: number) =>
+        [sx * (m[i]+m[i+3]) * k, sy * (m[i+3]-m[i+1]) * k, 0, m[i+3]*k];
+      const matrix = 'matrix3d(' + [...column(0,scale), ...column(4,-scale), 0,0,1,0, ...column(12,1)].join(',') + ') translate(-50%,-50%)';
+      el.parentElement!.parentElement!.style.setProperty('--plane-matrix', matrix);
+      return;
+    }
+    if (!focused || !enabled) return;
     const wrapper = content.current?.closest<HTMLElement>('.room-html');
     if (!wrapper || !plane.current) return;
     plane.current.updateWorldMatrix(true, false);
@@ -98,8 +121,18 @@ function Surface({ p, width, height, worldWidth, children, rotation, enabled = t
   // Rasterize a larger CSS layout, then project it onto the same physical plane.
   // CSS zoom (rather than transform:scale) increases the browser's paint density.
   // Keeping logical dimensions unchanged preserves line wraps and touch targets.
-  const density = focused && enabled ? Math.max(1, Math.min(3, Math.ceil(size.width / width), Math.floor(4096 / Math.max(width, height)))) : 1;
-  return <group ref={plane} position={p} rotation={rotation}><Html transform geometry={<planeGeometry args={[worldWidth, worldWidth * height / width]}/>} occlude={occlude ? "blending" : undefined} pointerEvents={focused && enabled?'auto':'none'} distanceFactor={worldWidth * 400 / (width * density)} wrapperClass="room-html" zIndexRange={[1000,100]} style={{width:width*density,height:height*density,pointerEvents:focused && enabled?'auto':'none'}}><div ref={content} className="room-surface" data-render-density={density} inert={!focused || !enabled} style={{width,height,zoom:density}} onPointerDown={e=>e.stopPropagation()}>{children}</div></Html></group>;
+  const density = !fixed && focused && enabled ? Math.max(1, Math.min(3, Math.ceil(size.width / width), Math.floor(4096 / Math.max(width, height)))) : 1;
+  const interactive = focused && enabled;
+  return <group ref={plane} position={p} rotation={rotation}>
+    <Html transform geometry={<planeGeometry args={[worldWidth, worldWidth * height / width]}/>}
+      occlude={occlude ? 'blending' : undefined} pointerEvents={interactive ? 'auto' : 'none'}
+      distanceFactor={worldWidth * 400 / (width * density)}
+      wrapperClass={fixed ? 'room-html room-plane' : 'room-html'} zIndexRange={[1000,100]}
+      style={{width:width*density,height:height*density,pointerEvents:interactive ? 'auto' : 'none'}}>
+      <div ref={content} className="room-surface" data-render-density={density} inert={!interactive}
+        style={{width,height,zoom:density}} onPointerDown={e=>e.stopPropagation()}>{children}</div>
+    </Html>
+  </group>;
 }
 
 /** Smooth interruptible movement for objects that unfold into reading surfaces. */
@@ -229,9 +262,10 @@ function Book({ active, reduced, open, page, setPage, showCover }: { showCover: 
   });
   const chapter = bookPages[page];
   return <group ref={root} position={[-1.1, 2.335, 1.13]} scale={.58} rotation={[-Math.PI / 2, 0, 0]} onClick={e => { e.stopPropagation(); if (!active && e.delta < 6) open(); }}>
-    <Box p={[.49, 0, 0]} s={[1.02, 1.3, .09]} color="#344a38"/>
+    <Box p={[.49, 0, 0]} s={[1.02, 1.3, .06]} color="#344a38"/>
     <Box p={[.49, 0, .065]} s={[.95, 1.23, .09]} color="#e9e1ca"/>
-    {Array.from({ length: 7 }, (_, i) => <Box key={i} p={[.49, -.61, .025 + i * .014]} s={[.92, .004, .003]} radius={.001} color="#b4ac98"/>)}
+    <Box p={[.002,0,.061]} s={[.065,1.3,.17]} radius={.03} color="#273e30"/>
+    <Box p={[.76,-.596,.112]} s={[.065,.205,.007]} radius={.003} color="#96472f"/>
     <group ref={cover} position={[0, 0, .13]}>
       <Box p={[.49, 0, 0]} s={[1.02, 1.3, .035]} color="#38523c"/>
       {showCover && <Surface p={[.49, 0, .024]} width={300} height={360} worldWidth={.9}><button className="book-cover" aria-label="Open Gerard’s book" onClick={open}><span>Notes from</span><strong>my life.</strong><small>Gerard Lum</small></button></Surface>}
@@ -254,6 +288,35 @@ function RoomArchitecture({onAlbum}:{onAlbum:(name:string)=>void}) {
   </>;
 }
 
+// One mesh for the stack. Fine alternating edges share the green printed back.
+function ContactStack({ mobile, active }: { mobile: boolean; active: boolean }) {
+  const width = mobile ? 330 : 480, height = mobile ? 380 : 285;
+  const worldWidth = .665, depth = .105;
+  const geometry = useMemo(() => {
+    const segments = 32;
+    const box = new BoxGeometry(worldWidth, worldWidth * height / width, depth, 1, 1, segments);
+    const positions = box.getAttribute('position');
+    const colors = new Float32Array(positions.count * 3);
+    const green = new Color('#38523c'), paper = new Color('#f4efdf'), edge = new Color('#bdbdac');
+    for (let i = 0; i < positions.count; i++) {
+      const layer = Math.round((positions.getZ(i) / depth + .5) * segments);
+      const color = layer <= 2 || layer === segments ? green : layer % 2 ? paper : edge;
+      color.toArray(colors, i * 3);
+    }
+    box.setAttribute('color', new Float32BufferAttribute(colors, 3));
+    return box;
+  }, [width, height]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <group position={offset(anchors.contact, 0, mobile ? .185 : 0)}>
+    <mesh geometry={geometry} position={[0,0,-depth / 2 - .0005]} castShadow receiveShadow>
+      <meshStandardMaterial vertexColors roughness={.9}/>
+    </mesh>
+    <Surface fixed p={[0,0,0]} width={width} height={height} worldWidth={worldWidth} enabled={active}>
+      <div className={mobile ? "room-contact-compact" : "room-contact-desktop"}><ContactDetails/></div>
+    </Surface>
+  </group>;
+}
+
 function DeskFurniture() {
   return <group position={[0, .765, 0]}>
     {/* Walnut desk, drawers, keyboard and mouse. */}
@@ -267,7 +330,7 @@ function DeskFurniture() {
   </group>;
 }
 
-function Room({ dark, active, select, hover, reduced, page, setPage, mobile, album, onAlbum, boardFocus, onBoardFocus }: { dark: boolean; active: Item | null; select: (id: Item) => void; hover: (id: Item | null) => void; reduced: boolean; page: number; setPage: (page: number) => void; mobile: boolean; album: string; onAlbum:(name:string)=>void; boardFocus: BoardFocus | null; onBoardFocus:(focus: BoardFocus | null)=>void }) {
+function Room({ close, dark, active, select, hover, reduced, page, setPage, mobile, album, onAlbum, boardFocus, onBoardFocus }: { close: () => void; dark: boolean; active: Item | null; select: (id: Item) => void; hover: (id: Item | null) => void; reduced: boolean; page: number; setPage: (page: number) => void; mobile: boolean; album: string; onAlbum:(name:string)=>void; boardFocus: BoardFocus | null; onBoardFocus:(focus: BoardFocus | null)=>void }) {
   const events = (id: Item) => ({ onClick: (e: ThreeEvent<MouseEvent>) => { e.stopPropagation(); if (e.delta < 6) select(id); }, onPointerOver: (e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); if (e.eventObject.parent) e.eventObject.parent.userData.hovered = true; hover(id); }, onPointerOut: (e: ThreeEvent<PointerEvent>) => { if (e.eventObject.parent) e.eventObject.parent.userData.hovered = false; hover(null); } });
   const screenWidth = mobile ? 430 : 900;
   return <FocusedSurface.Provider value={!!active}><CompactContent.Provider value={mobile && !!active}>
@@ -275,33 +338,43 @@ function Room({ dark, active, select, hover, reduced, page, setPage, mobile, alb
     <RoomArchitecture onAlbum={onAlbum}/>
     <DeskFurniture/>
     {active==='travel' && <group position={[.1,6.8,.5]}>
-      <Box p={[0,0,-.03]} s={[2.8,1.55,.07]} color="#62735c"/>
-      <Surface p={[0,0,.015]} width={760} height={410} worldWidth={2.7}><div className="travel-album"><div className="album-tabs" role="tablist" aria-label="Travel albums">{roomAlbums.map(a=><button key={a.name} role="tab" aria-selected={album===a.name} onClick={()=>onAlbum(a.name)}>{a.name}</button>)}</div><h2>{album}</h2><div className="album-photos">{roomAlbums.find(a=>a.name===album)!.photos.length?roomAlbums.find(a=>a.name===album)!.photos.map(p=><img key={p.src} src={p.src} alt={p.alt}/>):<><div>Personal photos to come</div><div>Personal photos to come</div></>}</div></div></Surface>
+      <Box p={[0,0,-.065]} s={[2.84,1.59,.055]} radius={.026} color="#374c40"/>
+      {[-1,1].map(side=><Box key={side} p={[side*.683,0,-.017]} s={[1.356,1.49,.056]} radius={.015} color="#e2d5b9"/>)}
+      <Surface fixed p={[0,0,.015]} width={760} height={410} worldWidth={2.7}>
+        <div className="travel-album">
+          <div className="album-index">
+            <span>Gerard Lum</span><h2>{album}</h2>
+            <div className="album-tabs" role="tablist" aria-label="Travel albums">
+              {roomAlbums.map(a=><button key={a.name} role="tab" aria-selected={album===a.name} onClick={()=>onAlbum(a.name)}>{a.name}</button>)}
+            </div>
+          </div>
+          <div className="album-photos" role="tabpanel" aria-label={album}>
+            {roomAlbums.find(a=>a.name===album)?.photos.map(p=><img key={p.src} src={asset(p.src)} alt={p.alt}/>)}
+            <p>Photographs to come</p>
+          </div>
+        </div>
+      </Surface>
     </group>}
     {/* Monitor: live HTML is mounted on its actual glass surface. */}
     <InteractiveGlow enabled={true} reduced={reduced}><group {...events('projects')} position={[0, 0, 0]}>
       <Box p={[.1, 2.315, -.06]} s={[.67, .06, .4]} color="#373b36"/>
       <Box p={[.1, 2.895, -.09]} s={[.12, 1.2, .13]} color="#353a34"/>
-      <Box p={offset(anchors.monitor, 0, 0, -.075)} s={[2.34, mobile ? 2.7 : 1.413, .13]} color="#292e29"/>
-      <Surface occlude={false} p={anchors.monitor} width={screenWidth} height={mobile ? 500 : screenWidth * .565} worldWidth={2.214} enabled={!active || active === 'projects'}>
-        <div className="room-projects"><ProjectsDeck embedded/></div>
+      <Box p={offset(anchors.monitor, 0, 0, -.075)} s={[mobile ? 1.72 : 2.34, mobile ? 2 : 1.413, .13]} color="#292e29"/>
+      <Box p={offset(anchors.monitor, 0, mobile ? -.966 : -.667, -.008)} s={[mobile ? 1.56 : 2.22,.034,.014]} radius={.006} color="#444a45"/>
+      <Surface fixed p={anchors.monitor} width={screenWidth} height={mobile ? 500 : screenWidth * .565} worldWidth={mobile ? 1.6 : 2.214} enabled={active === 'projects'}>
+        <div className="room-projects"><ProjectsDeck onExit={close} monitorActive={active === 'projects'}/></div>
       </Surface>
     </group></InteractiveGlow>
     <InteractiveGlow enabled={true} reduced={reduced}><group {...events('leadership')} position={anchors.board}>
       <Box p={[0,0,-.1]} s={[3.5,1.55,.12]} color="#876647"/>
       <Box p={[0,0,-.03]} s={[3.36,1.43,.025]} color="#ad8960"/>
-      <Surface p={[0,0,0]} width={950} height={410} worldWidth={3.25} enabled={active==='leadership'}><RoomBoard focus={boardFocus} onFocus={onBoardFocus}/></Surface>
+      <Surface fixed p={[0,0,0]} width={950} height={410} worldWidth={3.25} enabled={active==='leadership'}><RoomBoard focus={boardFocus} onFocus={onBoardFocus}/></Surface>
     </group></InteractiveGlow>
     <InteractiveGlow enabled={true} reduced={reduced}><group {...events('about')}><Book active={active === 'about'} reduced={reduced} open={() => select('about')} page={page} setPage={setPage} showCover={true}/></group></InteractiveGlow>
     <InteractiveGlow enabled={true} reduced={reduced}><group {...events('contact')}>
       <Box p={[2.05, 2.335, .92]} s={[.78, .08, .3]} color="#624a36"/>
       <Box p={[2.05, 2.385, .89]} s={[.72, .08, .07]} color="#564232"/>
-      <group position={anchors.contact} scale={.7}><group position={anchors.contact.map(v => -v) as V3}>
-      <Box p={offset(anchors.contact, 0, 0, -.025)} s={[.98, mobile ? 1.12 : .61, .035]} color="#fff6df"/>
-      <Surface p={anchors.contact} width={mobile ? 330 : 480} height={mobile ? 380 : 285} worldWidth={.95} enabled={!active || active === 'contact'}>
-        <div className={mobile ? "room-contact-compact" : "room-contact-desktop"}><ContactCard/></div>
-      </Surface>
-      </group></group>
+      <ContactStack mobile={mobile} active={active === 'contact'}/>
     </group></InteractiveGlow>
     <InteractiveGlow enabled={true} reduced={reduced}><MotionGroup reduced={reduced} {...events('resume')} position={[-1.65,2.325,.15]} rotation={[-Math.PI/2,0,0]}>
       <Box p={[0, 0, 0]} s={[.7,.97,.014]} color="#fffbed"/>
@@ -350,7 +423,7 @@ export default function RoomScene({ onFallback }: { onFallback: (id: SectionId |
   const [page, setPage] = useState(0);
   const [reduced, setReduced] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [ready, setReady] = useState(false);
   const root = useRef<HTMLElement>(null);
   const magnet = useRoomMagnet(root);
@@ -360,37 +433,46 @@ export default function RoomScene({ onFallback }: { onFallback: (id: SectionId |
     const motion = matchMedia('(prefers-reduced-motion: reduce)'), size = matchMedia('(max-width: 640px)');
     const update = () => { setReduced(motion.matches); setMobile(size.matches); }; update();
     motion.addEventListener('change', update); size.addEventListener('change', update);
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting)); observer.observe(root.current!);
-    return () => { motion.removeEventListener('change', update); size.removeEventListener('change', update); observer.disconnect(); };
+    // Fractional section edges can intersect by less than a pixel at Home.
+    // Keep the mounted room/camera, but do not render an imperceptible sliver.
+    let intersects = false;
+    const syncVisibility = () => setVisible(intersects && !document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      intersects = entry.isIntersecting && entry.intersectionRatio >= .005;
+      syncVisibility();
+    }, { threshold: [0, .005] });
+    observer.observe(root.current!);
+    document.addEventListener('visibilitychange', syncVisibility);
+    return () => { motion.removeEventListener('change', update); size.removeEventListener('change', update); observer.disconnect(); document.removeEventListener('visibilitychange', syncVisibility); };
   }, []);
   function select(id: Item) { setActive(id); setHovered(null); track(`open_${id}`); magnet.align(); }
   function close() { const previous = active; setActive(null); nav.current?.querySelector<HTMLButtonElement>(`[data-item="${previous}"]`)?.focus({ preventScroll: true }); }
   useEffect(() => {
     if (active) returnButton.current?.focus({ preventScroll: true });
     let frame = 0, attempts = 0;
-    const focusStart = performance.now();
     const focusContent = () => {
-      if (performance.now() - focusStart < 1250) { frame = requestAnimationFrame(focusContent); return; }
-      const selector = active === 'projects' ? '[role="tab"][aria-selected="true"]' : active === 'leadership' ? '.room-pinboard' : null;
+      if (document.activeElement !== returnButton.current) return;
+      const selector = active === 'projects' ? '.project-window-content' : active === 'leadership' ? '.room-pinboard' : null;
       if (!selector) return;
       const element = root.current?.querySelector<HTMLElement>(selector);
       if (element?.checkVisibility({ visibilityProperty: true })) element.focus({ preventScroll: true });
       if (element !== document.activeElement && ++attempts < 240) frame = requestAnimationFrame(focusContent);
     };
-    frame = requestAnimationFrame(focusContent);
+    const timer = active === 'projects' || active === 'leadership'
+      ? window.setTimeout(focusContent, reduced ? 0 : 1250) : undefined;
     const key = (e: KeyboardEvent) => {
       if (!active || !root.current?.contains(document.activeElement)) return;
       if (e.key === 'Escape') { e.preventDefault(); if(active==='leadership' && boardFocusRef.current) setBoardFocus(null); else close(); }
       if (active === 'about' && ['ArrowRight', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); setPage(p => Math.max(0, Math.min(2, p + (e.key === 'ArrowRight' ? 1 : -1)))); }
     };
-    window.addEventListener('keydown', key); return () => { window.removeEventListener('keydown', key); cancelAnimationFrame(frame); };
-  }, [active]);
+    window.addEventListener('keydown', key); return () => { window.removeEventListener('keydown', key); clearTimeout(timer); cancelAnimationFrame(frame); };
+  }, [active, reduced]);
   const view = useMemo<RoomView | null>(() => {
     if (!active) return null;
     if (active === 'about') return {target: mobile ? offset(anchors.bookOpen,.284,.09) : offset(anchors.bookOpen,0,.09), width: mobile ? .7 : 1.35, height: .9, normal:[0,1,.001]};
-    if (active === 'contact') return {...views.contact, width: .784, height: mobile ? 1.015 : .56};
-    if (active === 'projects') return {...views.projects, target: anchors.monitor, maxDistance: 2.1, height: mobile ? 3.15 : 1.71};
-    if (active === 'leadership') return boardFocus ? {target:offset(anchors.board,(boardFocus.x-475)*3.25/950,-(boardFocus.y-205)*3.25/950),width:1.3,height:.78,instant:boardFocus.instant} : {...views.leadership, target: anchors.board, height: 1.8};
+    if (active === 'contact') return {...views.contact, target:offset(anchors.contact,0,mobile ? .185 : 0), normal:[.27,.17,1], minDistance:3.6, width: .784, height: mobile ? 1.015 : .56};
+    if (active === 'projects') return {...views.projects, width:mobile ? 1.84 : views.projects.width, target: anchors.monitor, maxDistance: 2.1, height: mobile ? 2.24 : 1.71};
+    if (active === 'leadership') return boardFocus ? {target:offset(anchors.board,(boardFocus.x-475)*3.25/950,-(boardFocus.y-205)*3.25/950),width:1.46,height:1.05,instant:boardFocus.instant} : {...views.leadership, target: anchors.board, height: 1.8};
     if (active === 'resume') return {target:[-1.65,2.337,.15], width: .86, height: 1.14, normal:[0,1,.001]};
     return views[active];
   }, [active, mobile, boardFocus]);
@@ -402,14 +484,15 @@ export default function RoomScene({ onFallback }: { onFallback: (id: SectionId |
 
       <RoomBoundary fallback={fallback}><Canvas shadows dpr={[1, 1.5]} frameloop={visible ? 'demand' : 'never'} camera={{ position: [5.6, 4.2, 8.6], fov: 40, near: .05, far: 60 }} gl={{ antialias: true, alpha: true }} fallback={fallback} onCreated={() => setReady(true)}>
         <RoomCamera view={view} reduced={reduced} engaged={magnet.mode === 'engaged'} control={control} exit={exitRoom} limits={updateLimits}/>
-        <RoomMaterials><Room dark={dark} active={active} select={select} hover={setHovered} reduced={reduced} page={page} setPage={setPage} mobile={mobile} boardFocus={boardFocus} onBoardFocus={setBoardFocus} album={album} onAlbum={name=>{setAlbum(name);select('travel')}}/></RoomMaterials>
+        <RoomMaterials><Room close={close} dark={dark} active={active} select={select} hover={setHovered} reduced={reduced} page={page} setPage={setPage} mobile={mobile} boardFocus={boardFocus} onBoardFocus={setBoardFocus} album={album} onAlbum={name=>{setAlbum(name);select('travel')}}/></RoomMaterials>
       </Canvas></RoomBoundary>
       {!ready && <p className="room-loading" role="status">Setting the room up…</p>}
-      {active === 'leadership' && boardFocus && <div className="room-board-actions polaroid-caption"><button aria-label="Show entire corkboard" onClick={()=>setBoardFocus(null)}>Entire board</button><div><span>Drag to explore / Scroll to pan / Esc for entire board</span><p>{milestones[boardFocus.selected % milestones.length].text}</p></div></div>}
-      {active === 'resume' && <a className="room-resume-download" href="/resume.pdf" download="Gerard-Lum-Resume.pdf">Download PDF</a>}
+      {active === 'leadership' && boardFocus && <div className="room-board-actions polaroid-caption"><button aria-label="Show entire corkboard" onClick={()=>setBoardFocus(null)}>Entire board</button><div><span>Drag to explore / Scroll to pan / Esc for entire board</span><p>{prints[boardFocus.selected].alt}</p></div></div>}
+      {active === 'resume' && <a className="room-resume-download" href={asset("resume.pdf")} download="Gerard-Lum-Resume.pdf">Download PDF</a>}
       <div className="room-topline"><span>Make yourself at home.</span>{active && <button ref={returnButton} onClick={close}><RotateCcw size={16}/> Back to the room <kbd>esc</kbd></button>}</div>
       {ready && <div className="room-camera" aria-label="Room camera controls" onClick={() => control.current?.update(1 / 60)}>
-        {!active && <>
+        <div className="room-camera-slot">
+        <div className="room-camera-tools" inert={!!active} aria-hidden={!!active}>
         <button aria-label="Rotate left" disabled={limits.left} onClick={() => void control.current?.rotate(-.15, 0, !reduced)}><ArrowLeft size={16}/></button>
         <button aria-label="Rotate right" disabled={limits.right} onClick={() => void control.current?.rotate(.15, 0, !reduced)}><ArrowRight size={16}/></button>
         <button aria-label="Rotate up" disabled={limits.up} onClick={() => void control.current?.rotate(0, -.1, !reduced)}><ArrowUp size={16}/></button>
@@ -417,11 +500,13 @@ export default function RoomScene({ onFallback }: { onFallback: (id: SectionId |
         <button aria-label="Zoom out" disabled={limits.far} onClick={() => { const c = control.current; if(c) void c.dollyTo(Math.min(c.maxDistance, c.distance * 1.15), !reduced); }}><ZoomOut size={16}/></button>
         <button aria-label="Zoom in" disabled={limits.near} onClick={() => { const c = control.current; if(c) void c.dollyTo(Math.max(c.minDistance, c.distance / 1.15), !reduced); }}><ZoomIn size={16}/></button>
         <button aria-label="Reset camera" onClick={resetCamera}><RotateCcw size={16}/></button>
-        </>}
+        </div>
+        <span className="room-camera-title" aria-live="polite">{items.find(item => item.id === active)?.label}</span>
+        </div>
         <button className="room-light-toggle" role="switch" aria-checked={dark} aria-label="Dark room lighting" title={dark ? "Switch to light mode" : "Switch to dark mode"} onClick={()=>setDark(value=>!value)}>{dark ? <Moon size={17}/> : <Sun size={17}/>}</button>
       </div>}
 
-      <div className="room-guide"><MousePointer2 size={16}/><span aria-live="polite">{active === 'about' ? 'A book of little chapters. Use ← → to turn the pages.' : active ? `${items.find(i => i.id === active)?.label} · Take a closer look.` : hovered ? `Explore ${items.find(i => i.id === hovered)?.label.toLowerCase()}` : 'Drag to rotate / Right-drag to pan / Scroll to zoom'}</span></div>
+      {!active && <div className="room-guide"><MousePointer2 size={16}/><span aria-live="polite">{hovered ? `Explore ${items.find(i => i.id === hovered)?.label.toLowerCase()}` : 'Drag to rotate / Right-drag to pan / Scroll to zoom'}</span></div>}
     </div>
     <div className="room-navigation" ref={nav} aria-label="Explore room objects">{items.map(item => <button key={item.id} data-item={item.id} aria-pressed={active === item.id} onClick={() => select(item.id)}>{item.label}</button>)}</div>
   </section>;

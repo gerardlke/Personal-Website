@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { LeadershipJourney } from './leadershipJourney';
 import { leadershipContinents } from './leadershipGlobeContent';
+import { leadershipSun } from './leadershipSun';
 
 const modulo = (n: number, length: number) => ((n % length) + length) % length;
 const shortest = (from: number, to: number, length: number) => modulo(to - from + length / 2, length) - length / 2;
@@ -39,6 +40,8 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
     let length = 0, distance = 0, target = 0, velocity = 0, angle = 180, angularVelocity = 0, altitude = 0;
     let frame = 0, previous = 0, width = 0, height = 0, initialized = false, visible = false, takeoff = 0;
     let renderedDistance: number | null = null;
+    let parkedPaint = '';
+    const data = (name: string, value: string) => { if (el.dataset[name] !== value) el.dataset[name] = value; };
     let stations: number[] = [], direction = 1;
     let shared = journey.get(), seenSequence = -1, originDistance = 0;
     let parkedStation = shared.destination;
@@ -52,8 +55,8 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
         const delta = shortest(originDistance, stations[index], length);
         target = originDistance + delta;
         if (Math.abs(delta) > .5) direction = Math.sign(delta);
-        el.dataset.destination = shared.destination;
-        el.dataset.travel = delta < 0 ? 'backward' : 'forward';
+        data('destination', shared.destination);
+        data('travel', delta < 0 ? 'backward' : 'forward');
         wake(); return;
       }
       const delta = shortest(distance, stations[index], length);
@@ -100,6 +103,16 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
         altitude = media.matches ? 0 : altitude + (desiredAltitude - altitude) * (1 - Math.exp(-dt * 2.8));
         if (!moving && altitude < .002) altitude = 0;
       }
+      data('flightElapsed', shared.elapsed.toFixed(5));
+      data('flightDuration', shared.duration.toFixed(5));
+      data('flightSequence', `${shared.sequence}`);
+      data('flightPhase', shared.phase);
+      data('linked', `${shared.linked}`);
+      // The ground clock keeps publishing, but a parked aircraft's SVG samples,
+      // transforms and blur need repainting only on layout or lighting changes.
+      const parkedKey = shared.linked && !moving ? `${distance},${width},${height},${Math.floor(Date.now() / 1000)}` : '';
+      if (parkedKey && parkedKey === parkedPaint) { previous = 0; return; }
+      parkedPaint = parkedKey;
       const lift = altitude;
       const { d, p, heading } = paint();
       if (renderedDistance !== null && Math.abs(d - renderedDistance) > length / 2) {
@@ -107,7 +120,7 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
       }
       renderedDistance = d;
       const turn = shortest(angle, heading, 360);
-      if (media.matches || !initialized) { angle += turn; angularVelocity = 0; }
+      if (shared.linked || media.matches || !initialized) { angle += turn; angularVelocity = 0; }
       else for (let i = 0; i < 4; i++) {
         const step = dt / 4;
         angularVelocity += (shortest(angle, heading, 360) * 20 - angularVelocity * 8.95) * step;
@@ -123,23 +136,19 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
       for (let i = 0; i < planes.length; i++) {
         const heading = i === 0 ? angle : -angle;
         bodies[i].style.transform = `translateY(${-lift * 7}px) rotate(${heading}deg) scale(${1 + lift * .13})`;
-        // Same upper-left sun vector as the globe: shadows fall right/down,
-        // in screen coordinates, independent of the aircraft's heading.
-        shadows[i].style.transform = `translate(${1.5 + lift * 22.5}px,${1 + lift * 9}px) rotate(${heading}deg) scale(${1 - lift * .06})`;
+        const sun = leadershipSun(), offset = 3 + lift * 24;
+        shadows[i].style.transform = `translate(${-sun.x * offset}px,${sun.y * offset}px) rotate(${heading}deg) scale(${1 - lift * .06})`;
         shadows[i].style.filter = `brightness(0) blur(${1.3 + lift * 4.5}px)`;
-        shadows[i].style.opacity = `${.3 - lift * .15}`;
+        shadows[i].style.opacity = `${.42 - lift * .16}`;
       }
       initialized = true;
-      el.dataset.progress = (d / length).toFixed(5);
-      el.dataset.speed = velocity.toFixed(2);
-      el.dataset.flying = moving ? 'true' : 'false';
-      el.dataset.altitude = altitude.toFixed(4);
-      el.dataset.flightElapsed = shared.elapsed.toFixed(5);
-      el.dataset.flightDuration = shared.duration.toFixed(5);
-      el.dataset.flightSequence = `${shared.sequence}`;
-      el.dataset.flightPhase = shared.phase;
-      el.dataset.linked = `${shared.linked}`;
-      if (moving || altitude > 0 || Math.abs(turn) > .15 || Math.abs(angularVelocity) > .3) wake();
+      data('progress', (d / length).toFixed(5));
+      data('speed', velocity.toFixed(2));
+      data('flying', moving ? 'true' : 'false');
+      data('altitude', altitude.toFixed(4));
+      // Linked samples already paint synchronously when the globe publishes.
+      // A second RAF repaints the same sample and repeats SVG path queries.
+      if (!shared.linked && (moving || altitude > 0 || Math.abs(turn) > .15 || Math.abs(angularVelocity) > .3)) wake();
       else previous = 0;
     }
     function layout() {
@@ -147,6 +156,9 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
       const parked = Math.abs(target - distance) < .15 && Math.abs(velocity) < .3;
       width = el.clientWidth; height = el.clientHeight;
       if (!width || !height) return;
+      // Resolve viewport units into a pixel target so the aircraft's own
+      // 900ms transition also eases direct window resizes.
+      el.style.setProperty('--lg-plane-size', `${Math.max(42, Math.min(84, Math.sqrt(width * height) * .19))}px`);
       const x = (n: number) => +(width * n).toFixed(2), y = (n: number) => +(height * n).toFixed(2);
       const curves = [
         `C${x(.12)} 0 ${x(.22)} ${y(.025)} ${x(.22)} ${y(.12)}`,
@@ -178,7 +190,7 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
       if (!visible) { visible = rect.bottom > 0 && rect.top < innerHeight; wake(); }
     }
     const unsubscribe = journey.subscribe(state => {
-      shared = state; el.dataset.linked = `${state.linked}`; el.dataset.flightLocked = `${state.locked}`;
+      shared = state; data('linked', `${state.linked}`); data('flightLocked', `${state.locked}`);
       if (state.phase === 'parked' && (state.distance === 1 || state.sequence === 0)) parkedStation = state.destination;
       destinationRef.current = state.destination; choose();
       // Publish and paint both aircraft within the same browser frame, including
@@ -192,7 +204,9 @@ export function LeadershipTrail({ journey, selected, ready, navigate }: {
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; previous = 0; wake(); }); observer.observe(el);
     const resume = () => { previous = 0; choose(); };
     media.addEventListener('change', resume); document.addEventListener('visibilitychange', resume);
+    const sunlightTimer = window.setInterval(wake, 60000);
     return () => {
+      clearInterval(sunlightTimer);
       cancelAnimationFrame(frame); resize.disconnect(); observer.disconnect(); unsubscribe(); reflow.current = () => {};
       media.removeEventListener('change', resume); document.removeEventListener('visibilitychange', resume);
     };

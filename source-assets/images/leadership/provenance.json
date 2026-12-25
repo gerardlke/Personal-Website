@@ -1,0 +1,24 @@
+{
+  "source": "Three photographs supplied by the user in the leadership images folder on 2026-12-08. Used as repeating placeholders; draft exhibit titles do not identify the photographed events.",
+  "derivatives": "Proportion-preserving JPEGs bounded by 1600 x 1200 pixels, quality 86. No cropping or content edits. Originals retained.",
+  "images": [
+    {
+      "original": "649715404.JPG",
+      "width": 4000,
+      "height": 2666,
+      "display": "../../../public/assets/images/leadership/display/649715404.jpg"
+    },
+    {
+      "original": "IMG_1240.jpg",
+      "width": 4610,
+      "height": 2676,
+      "display": "../../../public/assets/images/leadership/display/IMG_1240.jpg"
+    },
+    {
+      "original": "studio session dnd-294.jpg",
+      "width": 6048,
+      "height": 4024,
+      "display": "../../../public/assets/images/leadership/display/studio session dnd-294.jpg"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ async function loadCollection(page: Page, scroll = true) {
   if (scroll) await page.locator('#projects').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
 }
 
-test('floating collection fits viewport sizes and keeps repository images mounted', async ({ page }, info) => {
+test('floating collection fits viewport sizes and keeps project faces mounted', async ({ page }, info) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -53,7 +53,8 @@ test('entrance and continuous resize retain visible cards', async ({ page }) => 
       const frames: boolean[] = [];
       for (let i = 0; i < 12; i++) {
         await new Promise(requestAnimationFrame);
-        frames.push(Array.from(el.querySelectorAll('.floating-project')).every(card => {
+        const cards = el.querySelectorAll('.floating-project:not(.floating-prop)[data-copy="0"]');
+        frames.push(cards.length === 7 && Array.from(cards).every(card => {
           const style = getComputedStyle(card), rect = card.getBoundingClientRect();
           return style.visibility === 'visible' && style.opacity === '1' && rect.width > 0 && rect.height > 0;
         }) && Math.abs(el.getBoundingClientRect().height - innerHeight) < 1);
@@ -64,6 +65,69 @@ test('entrance and continuous resize retain visible cards', async ({ page }) => 
   }
   await expect(section.locator('.project-card-grip, .project-card-open')).toHaveCount(0);
   await expect(section.getByRole('button', { name: /floating/ })).toHaveCount(0);
+});
+
+test('opaque props descend on both sides of the camera after the cards spread', async ({page,isMobile}) => {
+  test.skip(isMobile, 'Shared entrance clock');
+  await loadCollection(page);
+  const samples = await page.locator('.project-card-field').evaluate(async field => {
+    const seen = new Map<Element, number[]>();
+    const start = performance.now();
+    while (field.getAttribute('data-settled') !== 'true' && performance.now()-start < 12000) {
+      await new Promise(requestAnimationFrame);
+      for (const prop of field.querySelectorAll<HTMLElement>('.floating-prop[data-copy="0"][inert]')) {
+        const scales = seen.get(prop) ?? [];
+        if (getComputedStyle(prop).opacity !== '1') throw new Error('Translucent arrival');
+        const matrix = new DOMMatrix(getComputedStyle(prop).transform);
+        scales.push(Math.hypot(matrix.a, matrix.b));
+        seen.set(prop, scales);
+      }
+    }
+    return [...seen.values()];
+  });
+  expect(samples.length).toBeGreaterThan(1);
+  expect(samples.every(scales => scales[0] > scales[scales.length-1] && Math.min(...scales) >= .999)).toBe(true);
+});
+
+test('sand waits for the bottom and resets with each project', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await loadCollection(page);
+  await page.locator('#project-card-onion').click();
+  const dialog = page.getByRole('dialog');
+  const reader = dialog.locator('.project-window-content');
+  const tray = dialog.locator('.timber-frame');
+  const room = dialog.locator('.sandbox-room');
+  await reader.evaluate(el => el.scrollTop = el.scrollHeight - el.clientHeight - 70);
+  await expect(tray).toBeInViewport();
+  await expect(room).toHaveCount(0);
+  await reader.evaluate(el => el.scrollTop = el.scrollHeight);
+  await expect(room.locator('.local-sandbox')).toBeVisible();
+  await expect(tray).toBeVisible();
+  await dialog.locator('.mac-nav-btn').last().click();
+  await expect(dialog).toHaveAccessibleName('Project Veasna expanded view');
+  await expect(room).toHaveCount(0);
+  await expect(dialog.locator('.sand-bed')).toHaveCount(1);
+});
+
+test('project arrows navigate without stealing sandbox controls', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await loadCollection(page);
+  await page.locator('#project-card-onion').click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.locator('.mac-dot-close')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(dialog).toHaveAccessibleName('Project Veasna expanded view');
+  await page.keyboard.press('ArrowLeft');
+  await expect(dialog).toHaveAccessibleName('Project Onion expanded view');
+  await dialog.locator('.showcase-centered-hero button').click();
+  await expect(dialog.locator('.sandbox-room')).toBeVisible();
+  const range = dialog.locator('input[type="range"]').first();
+  await range.focus();
+  const initial = await range.inputValue();
+  await page.keyboard.press('ArrowRight');
+  await expect(range).not.toHaveValue(initial);
+  await page.waitForTimeout(200);
+  await expect(dialog).toHaveAccessibleName('Project Onion expanded view');
 });
 
 test('cards retain a dragged location and support keyboard repositioning', async ({ page }) => {
@@ -87,49 +151,79 @@ test('cards retain a dragged location and support keyboard repositioning', async
 });
 
 test('every card opens a matching full-screen surface and restores keyboard focus', async ({ page }, info) => {
+  test.setTimeout(90000);
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  await page.route(/\/ProjectSandboxes(?:-[\w-]+\.js|\.tsx)(?:\?.*)?$/, async route => {
+    await gate;
+    await route.continue();
+  });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await loadCollection(page);
   const section = page.locator('#projects');
   for (const name of ['Project Onion', 'Project Veasna', 'Multimodal RAG', 'GeekedIn', 'High-Lie-ter', 'SAME']) {
     const trigger = section.getByRole('button', { name: `Open ${name}`, exact: true });
-    const colour = await trigger.evaluate(el => getComputedStyle(el).backgroundColor);
+    // The matte face carries the project accent into the reader's primary action.
+    const colour = await trigger.locator('.river-card-content').evaluate(el => getComputedStyle(el).backgroundColor);
+    expect(colour).not.toBe('rgba(0, 0, 0, 0)');
+    await page.mouse.move(0, 0);
     await trigger.focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: `${name} expanded view` });
     await expect(dialog).toBeVisible();
-    expect(await dialog.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(colour);
+    const sandbox = dialog.locator('.showcase-centered-hero .showcase-cta-primary');
+    await expect(sandbox).toHaveCSS('background-color', colour);
     expect(await dialog.evaluate(el => Math.round(el.getBoundingClientRect().height))).toBe(await page.evaluate(() => innerHeight));
     await expect(page.locator('#root')).toHaveAttribute('inert', '');
-    await dialog.getByRole('tab', { name: 'Sandbox', exact: true }).click();
-    const controls = dialog.locator('button:not(:disabled), a[href], input, select, [tabindex="0"]').filter({ visible: true });
-    await controls.last().focus();
-    await page.keyboard.press('Tab');
-    expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+    await sandbox.click();
+    const close = dialog.getByRole('button', { name: 'Close window' });
+    const checkWrap = async () => {
+      await close.focus();
+      await page.keyboard.press('Shift+Tab');
+      await expect(close).not.toBeFocused();
+      expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+      await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
+    };
+    if (name === 'Project Onion') {
+      try {
+        await expect(dialog.locator('.sandbox-room')).toHaveAttribute('inert', '');
+        await checkWrap();
+      } finally {
+        release();
+      }
+    }
+    await expect(dialog.locator('.local-sandbox')).toBeVisible();
+    await checkWrap();
     if (name === 'Project Veasna') await page.screenshot({ path: `.impeccable/review/collection-detail-${info.project.name}.png`, scale: 'css' });
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
-    await expect(trigger).toBeFocused();
+    // Returning focus to the section lets the released card drift without pinning it.
+    await expect(section).toBeFocused();
     await expect(page.locator('#root')).not.toHaveAttribute('inert', '');
   }
 });
 
-test('tabs, local sandboxes and honest video state work with reduced motion', async ({ page }) => {
+test('continuous showcase, local sandboxes and honest video state work with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await loadCollection(page);
   const section = page.locator('#projects');
   await section.getByRole('button', { name: 'Open Project Onion', exact: true }).click();
   const front = page.getByRole('dialog');
-  await front.getByRole('tab', { name: 'Project Description' }).focus();
-  await page.keyboard.press('End');
-  await expect(front.getByRole('tab', { name: 'Sandbox', exact: true })).toBeFocused();
+  await expect(front.getByRole('tab')).toHaveCount(0);
+  await expect(front.locator('.hero-evidence')).toHaveCount(0);
+  await expect(front.locator('.local-sandbox')).toHaveCount(0);
+  await front.locator('.showcase-centered-hero button').click();
+  await expect(front.locator('.sandbox-room')).toBeFocused();
   await front.getByRole('button', { name: 'PCA', exact: true }).click();
   await expect(front.locator('.sandbox-result h4')).toHaveText('PCA');
-  await front.getByRole('tab', { name: 'Video', exact: true }).click();
+  await expect(front.getByRole('region', { name: 'Demo video' })).toBeVisible();
   await expect(front).toContainText('No video has been added');
   await expect(front.locator('video')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await section.getByRole('button', { name: 'Open Project Veasna', exact: true }).click();
-  await front.getByRole('tab', { name: 'Sandbox', exact: true }).click();
+  await expect(front.locator('.local-sandbox')).toHaveCount(0);
+  await front.locator('.showcase-centered-hero button').click();
   await front.getByRole('button', { name: /Local host reachable/ }).click();
   await expect(front.getByRole('button', { name: 'Send to Consult', exact: true })).toBeDisabled();
   await front.getByRole('button', { name: /Local Wi-Fi interrupted/ }).click();
@@ -137,24 +231,28 @@ test('tabs, local sandboxes and honest video state work with reduced motion', as
   await expect(front.getByRole('status')).toContainText('moved to Consult');
   await page.keyboard.press('Escape');
   await section.getByRole('button', { name: 'Open Multimodal RAG', exact: true }).click();
-  await front.getByRole('tab', { name: 'Sandbox', exact: true }).click();
+  await expect(front.locator('.local-sandbox')).toHaveCount(0);
+  await front.locator('.showcase-centered-hero button').click();
   await front.getByRole('button', { name: /Retrieve sample context/ }).click();
   await front.getByRole('button', { name: /Inspect supporting context/ }).click();
   await expect(front.locator('blockquote')).toContainText('Milvus');
   await page.keyboard.press('Escape');
   await section.getByRole('button', { name: 'Open GeekedIn', exact: true }).click();
-  await front.getByRole('tab', { name: 'Sandbox', exact: true }).click();
+  await expect(front.locator('.local-sandbox')).toHaveCount(0);
+  await front.locator('.showcase-centered-hero button').click();
   await front.getByRole('button', { name: 'Web', exact: true }).click();
   await front.getByRole('button', { name: /Save sample event/ }).click();
   await expect(front.getByRole('button', { name: /Saved in this preview/ })).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await section.getByRole('button', { name: 'Open High-Lie-ter', exact: true }).click();
-  await front.getByRole('tab', { name: 'Sandbox', exact: true }).click();
+  await expect(front.locator('.local-sandbox')).toHaveCount(0);
+  await front.locator('.showcase-centered-hero button').click();
   await front.getByRole('button', { name: /Inspect this passage/ }).click();
   await expect(front.locator('mark[data-highlight=true]')).toHaveCount(2);
   await page.keyboard.press('Escape');
   await section.getByRole('button', { name: 'Open SAME', exact: true }).click();
-  await front.getByRole('tab', { name: 'Sandbox', exact: true }).click();
+  await expect(front.locator('.local-sandbox')).toHaveCount(0);
+  await front.locator('.showcase-centered-hero button').click();
   await front.getByRole('button', { name: /Compare planning perspectives/ }).click();
   await expect(front.locator('.planning-dialogue')).toContainText('Feasibility review');
   await page.keyboard.press('Escape');
@@ -169,16 +267,10 @@ test('animated opening originates at the card and can be closed mid-flight', asy
   await page.keyboard.press('Enter');
   const dialog = page.getByRole('dialog', { name: 'GeekedIn expanded view' });
   await expect(dialog).toBeVisible();
-  const motion = await dialog.evaluate(el => {
-    const animation = el.getAnimations()[0];
-    const frames = (animation.effect as KeyframeEffect).getKeyframes();
-    return { first: frames[0].transform, last: frames[frames.length - 1].transform };
-  });
-  expect(motion.first).toContain('translate(');
-  expect(motion.last).toBe('none');
+  await expect.poll(() => dialog.evaluate(el => el.style.clipPath)).toContain('inset');
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
-  await expect(trigger).toBeFocused();
+  await expect(page.locator('#projects')).toBeFocused();
 });
 
 test('pool copies meet exactly across the seam and expose seven keyboard entries', async ({ page }, info) => {
@@ -225,18 +317,19 @@ test('project magnet captures at seventy-five percent from either direction and 
 });
 
 
-test('metadata, objects and hover expiry remain independent of opening projects', async ({ page }) => {
+test('metadata, objects and preview exit remain independent of opening projects', async ({ page }) => {
   await loadCollection(page);
   const section = page.locator('#projects');
   const card = section.locator('[data-project=onion][data-copy="0"]');
   await expect(card.locator('.project-card-year')).toContainText('2026');
-  await expect(card.locator('.project-card-footer')).toContainText('pgvector');
+  await expect(card.locator('.river-card-skills')).toContainText('pgvector');
   const field = await section.locator('.project-card-field').boundingBox();
   expect(Math.round(field!.height)).toBe(await page.evaluate(() => innerHeight));
   await card.locator('button').dispatchEvent('pointerover', { pointerType: 'mouse' });
   await expect(card).toHaveAttribute('data-focused', 'true');
-  await expect.poll(() => card.locator('.project-keyword').first().evaluate(el => getComputedStyle(el).backgroundSize)).toBe('100% 1px');
-  await expect(card).toHaveAttribute('data-focused', 'false', { timeout: 6500 });
+  await expect.poll(() => card.locator('.river-card-preview').evaluate(el => el.clientWidth)).toBeGreaterThan(30);
+  await card.locator('button').dispatchEvent('pointerout', { pointerType: 'mouse' });
+  await expect(card).toHaveAttribute('data-focused', 'false');
   await card.locator('button').dispatchEvent('pointerover', { pointerType: 'mouse' });
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expect(card).toHaveAttribute('data-focused', 'false');
@@ -271,7 +364,7 @@ test('buoys move away from the clicked side without opening a project', async ({
 });
 
 
-test('magnet uses 75 percent entering and 80 percent leaving on both sides', async ({ page }) => {
+test('magnet uses 75 percent entering and leaving on both sides', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await loadCollection(page);
   const section = page.locator('#projects');
@@ -280,12 +373,14 @@ test('magnet uses 75 percent entering and 80 percent leaving on both sides', asy
     await page.waitForTimeout(280);
   };
   for (const side of [-1, 1]) {
-    await offset(side * .23); // 77% visible, leaving: no capture.
+    await offset(side * .26); // 74% visible, leaving: no capture.
     expect(Math.abs(await section.evaluate(el => el.getBoundingClientRect().top))).toBeGreaterThan(50);
-    await offset(side * .24);
-    await offset(side * .23); // 77% visible, entering: capture.
+    await offset(side * .27);
+    await offset(side * .26); // 74% visible, entering: no capture.
+    expect(Math.abs(await section.evaluate(el => el.getBoundingClientRect().top))).toBeGreaterThan(50);
+    await offset(side * .25); // Exactly 75% visible, entering: capture.
     await expect.poll(() => section.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
-    await offset(side * .19); // 81% visible, leaving: capture.
+    await offset(side * .24); // 76% visible, leaving: capture.
     await expect.poll(() => section.evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
   }
 });
@@ -316,7 +411,7 @@ test('water contacts transfer momentum by mass and ignore lifted objects', () =>
   const a = body(100, 30), b = body(150);
   resolvePoolContact(a, b, light, light, 1000);
   expect(b.velocity.x).toBeGreaterThan(a.velocity.x);
-  expect(b.x - a.x).toBeCloseTo(51.6, 0); // Painted outer rings touch, no invisible spacer.
+  expect(b.x - a.x).toBeCloseTo(56.4, 0); // The outer rope reaches 47 of 100 SVG units from the centre.
   const duck = body(100, 30), buoy = body(150);
   resolvePoolContact(duck, buoy, { ...light, mass: 6.4 }, light, 1000);
   expect(duck.velocity.x).toBeGreaterThan(a.velocity.x);
@@ -331,15 +426,25 @@ test('water contacts transfer momentum by mass and ignore lifted objects', () =>
   expect(seamB.velocity.x).toBeGreaterThan(0);
 });
 
-test('three responsive ducks swim with world-space ripples and lift on hold', async ({ page }, info) => {
+test('responsive ducks swim with world-space ripples and buoys lift on hold', async ({ page }, info) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await loadCollection(page);
   const section = page.locator('#projects');
   const ducks = section.locator('.floating-prop[data-copy="0"]:has(.project-prop-duck)');
-  await expect(ducks).toHaveCount(3);
-  const sizes = await ducks.evaluateAll(nodes => nodes.map(el => parseFloat((el as HTMLElement).style.height)));
-  expect(sizes[0]).toBeGreaterThan(sizes[1]);
-  expect(sizes[1]).toBeGreaterThan(sizes[2]);
+  async function checkDucks(count: number) {
+    await expect(ducks).toHaveCount(count);
+    await expect.poll(() => ducks.evaluateAll(nodes => {
+      const h = document.querySelector('.project-card-field')!.clientHeight;
+      const min = Math.max(36, Math.min(92, h * .088));
+      const max = Math.max(62, Math.min(126, h * .148));
+      // Random seeds have no ordering. Painted dimensions round to tenths.
+      return nodes.every(el => {
+        const height = parseFloat((el as HTMLElement).style.height);
+        return height >= min - .05 && height <= max + .05;
+      });
+    })).toBe(true);
+  }
+  await checkDucks(5);
   const duck = section.locator('[data-project="duck"][data-copy="0"]');
   await expect(duck).toHaveAttribute('data-swimming', 'true');
   const before = await duck.getAttribute('style');
@@ -365,7 +470,7 @@ test('three responsive ducks swim with world-space ripples and lift on hold', as
     return c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data.some(value => value > 0);
   })).toBe(false);
   await page.setViewportSize({ width: 375, height: 650 });
-  await expect.poll(() => ducks.first().evaluate(el => parseFloat((el as HTMLElement).style.height))).toBeLessThan(sizes[0]);
+  await checkDucks(1);
 });
 
 
@@ -387,7 +492,7 @@ test('category sizes, labels and pool selection match the collection', async ({ 
   const card = (id: string) => page.locator(`[data-project="${id}"][data-copy="0"]`);
   const width = (id: string) => card(id).evaluate(el => parseFloat((el as HTMLElement).style.width));
   const base = await width('onion');
-  expect(await width('rag')).toBeCloseTo(base * .88);
+  expect(await width('rag')).toBeCloseTo(base * .84);
   expect(await width('passion')).toBeLessThan(base * .9);
   await expect(card('geekedin').locator('.project-card-category')).toHaveText('Hackathons');
   await expect(card('veasna').locator('.project-card-category')).toHaveText('Projects');
@@ -405,7 +510,7 @@ test('card text stays inside and duck clicks quack without resetting rotation', 
     await page.waitForTimeout(200);
     const overflow = await page.locator('.project-card-face').evaluateAll(nodes => nodes.filter(el => el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1).length);
     expect(overflow).toBe(0);
-    for (const summary of await page.locator('[data-copy="0"] .project-card-summary').all()) await expect(summary).toBeVisible();
+    for (const summary of await page.locator('[data-copy="0"] .river-card-description').all()) await expect(summary).toBeVisible();
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const duck = page.locator('[data-project="duck"][data-copy="0"]');
@@ -534,6 +639,10 @@ test('idle ducks nap without swimming and wake slowly on pickup', async ({ page 
   await page.clock.runFor(100);
   await expect(duck).toHaveAttribute('data-sleeping', 'true');
   await expect(duck).toHaveAttribute('data-swimming', 'false');
+  const delays = await sleeper.locator('span').evaluateAll(nodes => nodes.map(node => parseFloat(getComputedStyle(node).animationDelay)));
+  expect(delays[0]).toBeGreaterThan(0);
+  expect(delays[1]).toBeGreaterThan(delays[0]);
+  expect(delays[2]).toBeGreaterThan(delays[1]);
   await page.screenshot({ path: `.impeccable/review/random-nap-${info.project.name}.png` });
   const button = duck.locator('button');
   await button.dispatchEvent('pointerdown', { button: 0, pointerId: 1 });

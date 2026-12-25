@@ -1,0 +1,4 @@
+interface:
+  display_name: "Handover"
+  short_description: "Prepare clear, evidence-backed responsibility transfers"
+  default_prompt: "Use $handover to update the relevant documentation and prepare a clear transfer of status, ownership, deadlines, risks, and next actions."

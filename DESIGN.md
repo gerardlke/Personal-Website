@@ -10,9 +10,9 @@ colors:
   project-green: "rgb(104, 143, 120)"
   project-blue: "rgb(111, 145, 166)"
   project-passion: "color-mix(in srgb, #b29170 55%, var(--paper))"
-  contact-glow: "#fff2ce"
-  contact-mid: "#e8ddc6"
-  contact-ground: "#c1b29c"
+  contact-glow: "#fff6df"
+  contact-mid: "#e9e5db"
+  contact-ground: "#d7d2c4"
 typography:
   display:
     fontFamily: "Instrument Serif, Georgia, serif"
@@ -96,7 +96,7 @@ components:
     backgroundColor: "#fff9e9"
     textColor: "{colors.ink}"
     rounded: "{rounded.paper}"
-    padding: "48px 55px"
+    padding: "0"
   leadership-station:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -105,365 +105,129 @@ components:
 
 # Design System: Gerard's portfolio
 
-## Overview
-
-**Creative North Star: "Gerard’s Desk"**
-
-An editorial introduction, a personal 3D room and a floating project collection share cream paper, dark ink, muted green and local typography. Familiar personal objects carry the invitation to explore; a conventional scrolling path keeps the content directly reachable.
-
-Depth belongs to the objects: modeled room materials, floating cards, pinned photographs and paper signs. Interface controls stay quiet beside the work. The existing portrait, room, content and surface-specific compositions remain the visual authority.
-
-**Key Characteristics:**
-
-- Cream paper, dark ink and muted green, with contextual project colors.
-- Instrument Serif headings and DM Sans reading and control text.
-- Physical objects and restrained controls with ordinary scroll access.
-- Keyboard, touch, focus restoration, reduced motion and WebGL fallbacks.
-
-This is a refresh of the established system, not a new visual direction. The frontmatter records extracted, reused values; `src/tokens.css` remains the runtime source. The existing surface decisions and dated verification records are retained below. Read [PRODUCT.md](PRODUCT.md) for facts and [index.md](index.md) for ownership.
-
-## Colors
-
-Warm paper and olive neutrals support the forest-green accent. Project and contact colors are scoped extensions, not alternate global themes.
-
-### Primary
-
-- **Forest green** (`green`): emphasized heading words, links, selection, focus and primary actions.
-
-### Secondary
-
-- **Project green** (`project-green`): Projects category foundation; runtime project-specific mixtures remain in the CSS tokens.
-- **Project blue** (`project-blue`): Hackathons category foundation, with separate existing mixtures for each project.
-
-### Tertiary
-
-- **Almond draft** (`project-passion`): the compact Coming soon draft only; retain its existing color-mix formula.
-
-### Neutral
-
-- **Cream paper** (`paper`): page, reading surfaces and quiet controls.
-- **Dark ink** (`ink`): headings, reading text and object outlines.
-- **Olive gray** (`muted`): supporting text and inactive controls.
-- **Paper divider** (`line`): fine rules and control boundaries.
-- **Warm contact illumination** (`contact-glow`, `contact-mid`, `contact-ground`): the existing leadership/contact light continuity and closing physical surface.
-
-**The Shared Foundation Rule.** Use src/tokens.css for shared colors and fonts; keep material colors and lighting local to their surface.
-
-Sidecar tonal ramps are generated panel swatches, not a new application palette. Room lighting, globe water/moss, photographs and project media retain their own material colors.
-
-## Typography
-
-Instrument Serif supplies the expressive heading voice; DM Sans carries reading and controls. Both are bundled locally. Georgia italic differentiates project skills. Monospace is limited to addresses, technical values and keyboard hints.
-
-- **Introduction display:** fluid `clamp(44px, 5vw + 1.2vh, 110px)` with (1.06) line height; later introduction overrides are authoritative.
-- **Section headings:** fluid (42–63px) in ordinary sections, with viewport-aware project and leadership variants.
-- **Body:** the global body role in frontmatter; actual surface copy ranges with available space and reading task. Paragraph measure is capped at (70ch) globally and (65ch) in project overview copy.
-- **Controls:** compact DM Sans labels with visible focus and distinct selected states; project tabs and actions use the label role.
-- **Card skills:** the `skills` role uses container-relative sizing so text remains inside each moving card.
-
-**The Reading Hierarchy Rule.** Use Instrument Serif for headings, DM Sans for reading and controls, and Georgia italic for project skills.
-
-## Layout
-
-The introduction, full-width 3D room and floating project collection retain distinct compositions in that order. Ordinary reading containers use `min(1180px, 88%)`. Projects and leadership use exactly (100dvh); ordinary text sections can grow when reading needs more room. Contact centers a paper card and allows short-screen growth.
-
-Spacing is contextual, not a rigid global grid. The frontmatter names observed recurring control, card and reading steps. Intro dimensions are fluid; project cards use container queries; the room camera frames its actual surfaces. Breakpoints vary by owner: project evidence reflows at (900px), project/globe phone controls change at (600px), shared header/legacy layouts at (640px), and contact card composition at (740px). Preserve later CSS overrides.
-
-The section rail and standard scrolling remain available beside object exploration. Do not apply room camera state to hash dialogs or ordinary section navigation. Leadership keeps its scroll pose and measured trail clearance; its current phone sign/globe fit is described in the retained surface guidance below.
-
-## Elevation & Depth
-
-**The Physical Depth Rule.** Shadows explain a physical overlap, lifted object or paper layer; they are not a default frame around prose.
-
-- **Floating project at rest:** `0 10px 22px #292d2515`; hover/focus and dragging have distinct larger shadows in `project-showcase.css`.
-- **Project window:** `0 16px 38px #292d251a, 0 2px 5px #292d2512`; full-screen and monitor variants deliberately remove this outer shell shadow.
-- **Contact paper:** `0 24px 35px #49321b38, 0 5px 10px #49321b20`, matching the warm closing light.
-- **Leadership sign:** `8px 20px 38px #29322440`, with ropes and inset paper border local to this object.
-
-Room and globe shadows come from their Three.js lighting. The globe aircraft shares the globe sun and normal depth buffer. The contact toys use an authored 2D lighting treatment. These mechanisms are different and must not be presented as one universal CSS effect.
-
-## Shapes
-
-Corners follow the object: nearly square paper, modestly rounded controls, rounded project cards and circular icon controls. The frontmatter records observed radii rather than imposing one radius on every surface. Card artwork stays square inside its rounded outer card. Full-screen project views and monitor frames remove outer rounding where they meet the viewport or physical screen. The portrait, globe, pool rings and room silhouettes retain their established geometry.
-
-## Components
-
-These are existing patterns extracted from the effective CSS and React owners. Sidecar snippets are isolated visual previews; behavior, navigation and accessibility remain in the source components.
-
-### Buttons
-
-Primary actions use forest green, cream text, the `button` radius, (13px 20px) padding and a (44px) minimum height. Hover darkens the surface and adds its existing soft shadow. Quiet text actions stay unboxed and underline on hover. Sandbox actions use the `action` radius, a fine divider border and (10px 14px) padding; hover uses the existing pale-green fill. The shared active treatment moves buttons down (1px), with component-specific transforms and the rail thumb centering override preserved.
-
-Circular icon controls use a (44px) target, paper background and green SVG icon. Disabled global buttons dim to (.35); project controls use (.45). Global focus is a (3px) green outline with (5px) offset, with intentional (2px) inset project and globe variants.
-
-### Inputs / Fields
-
-The analytics owner-key field uses a white surface, fine olive border, `field` radius and (12px) padding. Its label and password semantics remain in the form; the panel preview contains no credential. Sandbox selects use a paper surface and (44px) minimum height. Do not invent an error component: preserve existing inline status/error copy and disabled behavior where implemented.
-
-### Chips
-
-Sandbox choices are real buttons with `aria-pressed`, green text, a fine divider border, `action` radius and (9px 12px) padding. Selected choices invert to green with cream text; unselected hover gets a pale-green fill. Static project tags remain informational and must not acquire button semantics.
-
-### Cards / Containers
-
-Project cards retain their category color, card radius, serif heading, DM Sans summary and ruled Georgia-italic skills footer. Effective padding is container-relative `clamp(8px,5cqw,16px)`, with a smaller-card override below (160px). Hover/focus, drag, seam copies and full-screen expansion stay owned by the existing project components. The panel sample shows a single visual face and does not simulate those behaviors.
-
-The contact card is cream paper with the `paper` radius, warm structural shadow and (48px 55px) desktop padding. Contact overrides reduce this to (24px 20px) below (740px). Email, résumé, social links and Copy email remain real accessible controls; reduced motion suppresses card tilt.
-
-### Navigation
-
-Header navigation uses compact DM Sans links, (44px) minimum height and a left-origin underline. The side rail uses visible SVG arrows, dots, an elongated current marker and a draggable keyboard-accessible slider. It blends with paper or the room at rest and reveals context on expansion. Preserve the room/paper themes and measured thumb centering; the small visible marks do not define the hit target.
-
-Project tabs use rounded top corners, (8px 13px) padding and (44px) minimum height. The selected tab uses paper and ink; hover changes surface and text. Preserve tablist/panel associations, roving focus and Left/Right/Home/End behavior. Monitor and full-screen variants retain their later surface-specific overrides.
-
-### Leadership trail, globe and sign
-
-Station labels are unboxed Instrument Serif beside concentric on-path marks. They rest at (.75) opacity; selection enlarges labels to (1.1x), restores full opacity and grows the marks. Hover/focus/selection draw the left-origin underline. Each station remains a semantic button; globe movement does not silently change its explicit destination.
-
-The globe is a separate interactive scene, with direct rotation, keyboard and photo-browser alternatives. Photographs open the existing nonmodal paper sign with Close/Escape and focus restoration. The aircraft, terrain, lighting and responsive framing remain code-rendered; the panel station snippet is not a substitute scene.
-
-### Dialogs, motion and fallbacks
-
-Project expansion uses (520ms) opening and (380ms) closing travel; routine CSS state changes commonly use (180ms). Leadership selection emphasis uses (550ms) easing. Preserve purposeful surface-specific motion and its interruption/cleanup paths. Reduced motion is implemented per component, not through a claim that every animation is already covered.
-
-Keep focus restoration, native scrolling, monitor/standalone project parity, WebGL failure content and résumé download/transcript. The known gaps in the retained guidance remain gaps, including the portrait/custom-pointer reduced-motion review and the room's root-relative résumé URL.
-
-## Do's and Don'ts
-
-### Do
-
-- Do preserve the introduction, room and project deck in their established order.
-- Do use the existing SVG icon set and local fonts.
-- Do preserve keyboard access, focus restoration, touch, reduced motion and fallback reading paths.
-- Do keep project colors and physical materials scoped to their own surfaces.
-- Do distinguish current implementation from intended standards and known gaps.
-
-### Don't
-
+<!-- impeccable:design-map -->
+Name: Gerard's portfolio
+Colors: primary: green #38523c; secondary: project-green rgb(104, 143, 120); tertiary: project-passion color-mix(in srgb, #b29170 55%, var(--paper)); neutral: paper #f4f1e8 (+7 more in the sidecar)
+Fonts: Instrument Serif (display); DM Sans (body, label); Georgia (skills)
+Type sizes: body 15px, label 12px, skills clamp(8px,4.1cqw,12px)
+Spacing: inline 8px, control 12px, card 16px, reading 24px
+Radius: paper 3px, field 4px, button 5px, action 6px, card 10px, window 12px
+North Star: "Gerard’s Desk"
+Rules:
+- The Shared Foundation Rule. Use src/tokens.css for shared colors and fonts; keep material colors and lighting local to their surface.
+- The Reading Hierarchy Rule. Use Instrument Serif for headings, DM Sans for reading and controls, and Georgia italic for project skills.
+- The Physical Depth Rule. Shadows explain a physical overlap, lifted object or paper layer; they are not a default frame around prose.
+Elevation:
+- Floating project at rest: 0 10px 22px #292d2515
+- Project window: 0 16px 38px #292d251a, 0 2px 5px #292d2512
+- Keep the contact identity band solid green through tilt. Confine the cream paper texture and front lighting to the information area.
+- Contact paper: a dedicated .contact-card-shadow layer behind .contact-card-turntable, driven by the leadership sun orbiting above #contact (--contact-sun-x, always-positive overhead --contact-sun-y in 0.50–1.20) with clearer warm-umber contrast (0.42 opacity, 10px blur at ...
+- Leadership sign: 8px 20px 38px #29322440
+Don't:
 - Don’t invent project outcomes, personal imagery, audience counts or live product behavior.
 - Don’t replace the personal room with a generic workspace or its object views with generic side panels.
 - Don’t add generic emoji decoration, gradient text or decorative badges.
 - Don’t apply desktop fixed dimensions to phone reading surfaces.
 - Don’t treat panel snippets as a replacement for React behavior, GPU scenes or their accessibility logic.
+Do:
+- Do preserve the introduction, room and project deck in their established order.
+- Do use the existing SVG icon set and local fonts.
+- Do preserve keyboard access, focus restoration, touch, reduced motion and fallback reading paths.
+- Do keep project colors and physical materials scoped to their own surfaces.
+- Do distinguish current implementation from intended standards and known gaps.
+Components (13): Buttons, Chips, Navigation, Primary action, Sandbox action, Circular icon control, Owner-key field, Sample choice, Floating project face, Project tabs, Header navigation, Contact paper, Leadership station
+Map: src/tokens.css
+Map: PRODUCT.md
+Map: index.md
+Map: src/leadershipSpeechBubble.ts
+Map: src/LeadershipGlobe.tsx
+Map: src/LeadershipGlobe.css
+Map: src/leadershipFlightPath.ts
+Map: src/leadershipJourney.ts
+Map: src/ProjectsDeck.tsx
+Map: src/project-showcase.css
+Map: src/FloatingProjectCards.tsx
+Map: src/RiverCardContent.tsx
+Map: src/ArchitectureGraph.tsx
+Map: src/ProjectCardMedia.tsx
+Map: src/TechIcons.tsx
+Full: .impeccable/design-full.md (read a section when you need its detail)
 
-# Existing surface decisions and implementation history
+## Header navigation (2026-12-21)
 
-The following pre-existing guidance is retained for context and exact surface behavior. Dated entries are historical evidence; current code and the latest accepted decisions take precedence over superseded implementation details. This documentation refresh changes no application behavior. The 2026-12-09 extraction checked shared tokens, effective stylesheet overrides and React control semantics; all ten isolated panel previews were inspected at 1100px and 375px without page errors or horizontal overflow. Token references and schema-v2 metadata were validated. These previews do not establish application behavior or physical-device performance.
+Header clicks accelerate for the first 12% of the trip, then slow smoothly to rest. Allow 1170ms plus 117ms per viewport, capped at 1885ms. Keep the section rail and automatic alignment on their existing timing. Reduced motion skips the trip and underline animation.
 
+Reveal and retract the 1.5px green underline over 360ms, 9px above the bottom of the 44px button. Clip it horizontally so its thickness stays constant. Activating the user icon retracts the contact capsule immediately and disables the hidden actions until the pointer re-enters or focus returns.
 
-Read [PRODUCT.md](PRODUCT.md) for product facts and [index.md](index.md) for file ownership. This document describes the direction to preserve and standards for future changes. It does not claim every standard is already implemented.
+## Mouse pointer
 
-The first three parts are the introduction, the room, and projects, in that order. They establish a person, invite exploration, and show the work. Preserve their distinct compositions: editorial text and portrait; a full-width physical room; a floating collection of coloured project cards. Later sections provide a direct reading path through experience, softball, leadership, résumé, and contact.
+The green dot marks the click position. Its pale rim stays readable over photographs. Keep the trailing ring within 10px of the dot and remove lag under reduced motion. Expand the ring for actions, add short side marks for draggable surfaces and contract it on press. The project reader and room monitor use a project-colored arrow with the same hotspot. Leave text editing, form controls, native dialogs, touch and forced colors to the browser.
 
-## Shared visual language
+## Past experiences (Experience)
 
-- Use cream paper, dark ink, muted green, walnut, and quiet material textures. Keep project artwork and room materials local to their contexts.
-- Instrument Serif carries headings and brief italic emphasis. DM Sans carries prose and controls. Use monospace for addresses, technical values, and keyboard hints. Fonts are bundled locally.
-- Use `src/tokens.css` for shared colors and font families. Avoid a competing palette or token file.
-- Use hierarchy, alignment, and space before adding containers. Shadows explain overlapping cards and physical depth; they should not surround every paragraph.
-- Write direct, factual copy: what the project does and Gerard's contribution. Avoid promotional claims, invented results, and decorative technical jargon.
-- Use the existing Lucide SVG set for interface icons. Do not add emoji decoration, generic sparkles, gradients, or badges to make a section feel finished.
+Keep the final date and title together. When the Accenture photo cannot sit beside the title, reserve its space above the date. Leave at least 10% of the viewport plus 12px below the description so the section magnet cannot push it past the visibility threshold.
 
-## Part 1: Introduction
+Use normal page scrolling to walk through the roles from Junior Developer to Accenture. Keep the profile and four skill bars pinned beside the tree while the roles move. On narrow or very short screens, stack the profile above the tree. Put dates beside the corresponding dots. Branches guide the eye and carry no reporting or concurrency information. The notebook keeps its newest-first reading order.
 
-**Purpose:** Make Gerard's name, AI/backend direction, and personal character clear before asking the visitor to interact.
+Keep the timeline on the right whenever both columns fit. The pinned profile takes 34% of the available width after the gap. Scale its heading, bio, bars and spacing together. On short screens the skills can use two columns within the profile. Stack the timeline below the profile only when the combined width and height leave too little room for readable text and photos.
 
-Keep the large serif heading, green italic emphasis, short role line, and original circular portrait. Preserve the spacious desktop split between text and portrait. The portrait's crop can change with layout; the supplied photograph itself stays unaltered.
+Use one straight green track. The National Service marker opens a quarter viewport below the previous first dot position, followed by Junior Developer. Place “I'm free” before DSO and “University” before Accenture. Each hollow marker carries a lightweight tag that enters with the dot, follows a short drag and springs back on release. Reduced motion keeps direct manipulation and returns immediately.
 
-The floating conversation bubbles belong to the portrait. Their orbit, drag response, and separation are part of the existing direction. They remain secondary to the heading and face: keep them clear of navigation, essential text, and the route into the room. Their text should be brief enough to read without manipulating them. Interaction must not be required to learn who Gerard is.
+Center the final date at the end of the desktop walkthrough. Give taller entries room for ordinary scrolling. Keep the date directly above the title. Place each arrow and print together beneath the description or above the date.
 
-Intro sizing is fluid through the variables in `styles.css`. Preserve heading/body/control hierarchy rather than shrinking every element equally. On narrow screens, reflow text and portrait so neither competes for width. Allow content to grow beyond a viewport when text zoom or a short screen requires it.
+Use the same hard viewport cutoffs at 10% and 90% for the track, text and Polaroids. The track draws linearly to the date midpoint. Each title, employer, description and note enters independently once its space is visible. Allow oversized text to appear on short windows. After the last handwritten stroke, a print pops in when at least half its stationary slot is visible inside the cutoffs and pops out below half. Re-entry repeats the print animation only.
 
-The header and section rail provide orientation. Keep a clear invitation into the room and a direct path to the portfolio. The custom cursor is a desktop enhancement; controls must remain identifiable with native pointer, touch, and keyboard input.
+Use linear sizing within readable limits for the role text, gaps and photos. The named role container controls placement, while lettering scales within the space beside the image. Keep the Junior Developer arrow pointing down. Raise the print on wide screens and place the memory above the date when the title needs the full width. Short landscape windows put memories beside the text. Keep 60% of the previous whitespace between roles, measuring rendered text and images separately from the gap. Wrap the DSO note by phrase. Reserve space beside the Accenture title or above it on narrow screens.
 
-## Part 2: Interactive room
+Easing the line independently made its tip drift from the dot. A resize observer matches spans to actual date spacing. Keep strokes in SVG coordinates to avoid repeated dashes on stretched links. On timeline reload, disable browser restoration before React mounts and return to the start of the section. Preserve other sections and desk dialogs. The restart marker uses session storage.
 
-**Purpose:** Let visitors explore Gerard's interests through recognizable personal objects while retaining an ordinary route to the content.
+Wrap lettering by phrase and sequence the strokes across line breaks. The globe, room board and experience prints share slightly straighter marker lettering. Use intrinsic photo proportions and a narrower frame for portraits. Until approved photos are supplied, label the borrowed portrait and leadership photos as placeholders.
 
-Preserve the modeled bedroom: gray wall, white overhead shelf, raised walnut desk and monitor, corkboard, curved mesh chair, bed with green-costumed pig, wall-mounted softball gear, journal, résumé, contact card, and iced kopi. The shelf includes Awards and Greece/Taiwan/Bali/Japan albums. These details make the space personal. Do not replace the room with a generic workspace illustration.
+Size each segment by Gerard’s percentage within its group in `skillGroups`. Show the name and percentage on hover, tap and keyboard focus. Stagger the segments and legend as each bar reaches 75% of the viewport height. Reveal any remaining rows when the profile pins. Reduced motion shows the complete bars, notes and tree immediately.
 
-The room spans the viewport width and uses its live visible height. Navigation stays quiet and reachable. Select objects directly in the scene; secondary object controls provide a discoverable keyboard and touch route. Do not put persistent hotspot pills over the objects.
+References include [Brittany Chiang’s experience entries](https://brittanychiang.com/), [Linear’s dated changelog](https://linear.app/changelog) and [VS Code’s source control graph](https://code.visualstudio.com/docs/sourcecontrol/history).
 
-Selection moves the camera toward the actual object. Keep reading surfaces attached to their physical positions: projects on the monitor, contact details in the card holder, journal on the desk, and résumé on paper. Preserve overhead framing for journal and résumé, native text clarity at rest, and the saved overview pose on return. A generic side drawer would break this interaction.
+## Room exploration (Experience)
 
-Keep light and dark lighting local to the room. Paper surfaces retain readable contrast in either setting. The clock and automatic lighting follow the visitor's device time; manual lighting changes must not reset the camera or selected content.
+Use a square-edged stack with a green back for the contact card. Size the printed plane and physical face from the same aspect ratio. A slight viewing angle exposes the paper edges. During object focus, collapse the camera tools into the object's navigation label beside the persistent lighting switch. Restore the tools on return and skip the transition for reduced motion.
 
-Interaction requirements:
+Mount the monitor, desk card, photo board and open travel book on fixed physical planes. Keep the compact monitor below the photos and the card above its stand. A low central team print anchors two angled photos with quiet, static versions of the globe lettering. Keep both books tactile with cream pages, a dark binding and a clay ribbon. Retain the shared project reader and contact details.
 
-- Magnetic capture currently begins at 75% visibility and re-arms below 65% after release. Preserve deliberate exits and interruption of alignment.
-- Rotation, pan, and zoom stay bounded. A fresh wheel gesture at a zoom limit can leave the room; text and paper scrolling retain native behavior.
-- Escape returns from focused content; on a zoomed corkboard it first restores the whole board. Restore focus to the relevant object control.
-- Camera travel and object motion need immediate reduced-motion equivalents. Material feedback becomes static under reduced motion.
-- Fit reading surfaces to the available screen. Reflow content rather than scaling text into illegibility. Account for camera controls, top controls, and object navigation.
-- Maintain the WebGL fallback, résumé transcript, original PDF download, and ordinary scrollable sections. Travel and timeline photos remain honest placeholders until supplied.
+## Leadership photographs (2026-12-21)
 
-`RoomScene.tsx` owns composition and anchors, `RoomCamera.tsx` owns framing and travel, and `useRoomMagnet.ts` owns scroll capture. The room brief in `.impeccable/surfaces/src-roomscene-tsx.md` provides historical detail; current code supplies exact geometry.
+Let the pin lift and the print flatten before revealing the story. Keep the paper clear of selected labels. On narrow screens align the path, print and globe from left to right on a common center line above the comment. Write the activity title in dark, rounded marker strokes on the warm white lower margin. Keep subtle variation in the baseline and slant, with extra space after a lowercase “e”. Reverse the strokes from their current position during return. Keep the plane's exploration hint separate.
 
-## Part 3: Projects
+Show one matte, slightly translucent comment with Gerard's portrait, title, photo date, description and local heart count. The comment settles with a small bounce, lifts slightly on hover and responds to a tap. Center the count beneath the heart in a stationary 44px target. Place the smaller comment to the right of the brighter, larger print, allowing some globe overlap. Stack it below only when space runs out. Tilt the expanded print and ink together using the project card response on mouse movement. Clicking the print closes it. Reduced motion shows the finished lettering and reaction state immediately. See [editing and verification](docs/leadership-globe.md).
 
-**Purpose:** Let the work lead: six short project introductions and one Passion draft invite visitors into the evidence and interactive examples.
+## Leadership wide-window spacing (2026-12-17)
 
-The standalone section is a floating collection, inspired by the supplied Ask Phill card references. A compressed, gently angled pile unfolds once on entering view. The cards use Instrument Serif headings, DM Sans summaries and Georgia italic skill lists, with rounded corners and category-specific green, blue and almond variations, defined in tokens.css. Each carries a title, a short factual summary, repository imagery, and a top-right recorded year and a ruled skills footer; Veasna uses a clearly labelled clinic-workflow diagram because no screenshot is supplied.
+Keep the heading and globe together on spacious desktop windows. Above 1200px, the heading and tagline grow with viewport width, limited by available height rather than the former fixed 72px/30px ceilings. Resting globe framing measures the furthest right tagline word independently of its reveal animation and pulls excess horizontal space toward a 44px silhouette gap (within the requested 50px maximum). Existing trail clearance, vertical fit, inspection framing and narrow layouts remain constraints. When height limits the composition on panoramic windows, smoothly blend toward equal space between the words and globe and between the globe and right window edge (aspect ratios 2.1–2.8). Existing eased typography and globe resizing remain; reduced motion applies immediately. Implementation and scoped evidence: [leadership notes](docs/leadership-globe.md#wide-window-spacing-2026-12-17).
 
-The card field is a full-window horizontal loop. Seven independent card bodies start in a compressed pile, then spread into an irregular arrangement with room between them horizontally and vertically. Responsive initial positions seed the layout; pairwise separation then changes positions freely rather than enforcing rows or slots. Narrow screens allow closer packing to retain legible content.
 
-Each card drifts right-to-left at a slightly different slow speed, with independent vertical drift, bobbing and rotation. The horizontal distance calculation wraps at the window edges, so cards also repel neighbours across that seam. A card crossing an edge is painted one exact window-width away on the opposite side with the same dimensions, rotation and hover scale. These edge continuations are pointer-interactive but excluded from the accessibility tree and tab order; the six projects remain keyboard reachable, with a seventh movable Passion draft and six additional object controls. Their full-screen view opens from the clicked continuation and restores focus to the main card.
+## Project river cards and movement (2026-12-19)
 
-Dragging or using arrow keys changes a card's persistent location. Nearby cards make room; release does not swap slots or pull the card back home. Hover holds a card for up to five seconds and resets on tab visibility changes or window blur; keyboard focus holds it for accessible reading, with slight scale feedback. Motion pauses offscreen, while the tab is hidden and while a project is open. Reduced motion uses a static arrangement with direct manual repositioning. Corner controls, bottom opening cues and the footer instruction are absent.
+Use only matte cards, with no finish controls. Keep the top-down face flat at rest, with no side water or modeled rim. The resting footprint stays fixed in the physics simulation. The face lifts to 1.2x on hover and eases toward the pointer up to 10 degrees, showing depth on the raised edge. Keep thin, smooth contour waves, sparse falling droplets and alternating strokes behind the wings. Wake energy should spread from each foot, crossing other waves and reflecting softly from floating objects.
 
-Each card expands from its own bounds into a true viewport-sized project view with the same background colour. Overview, video and sandbox views remain shared with the room monitor. Escape closes the view, keyboard focus stays inside while open, and focus returns to the selected card. The room keeps its existing picker and monitor sizing.
+Use DM Sans and direct project summaries. Size cards with the river width and available row height. As rows get shallow, aim for 15% less width and 25% more height, keeping enough height for a full-width 16:9 preview. A single hairline draws the demo across 85% of the face in one second. Fade supporting copy in place and stagger the title letters into a 90-degree anticlockwise turn in the 15% left rail. Let the divider retreat first on exit. Use a soft cast shadow under the raised face. Prioritize project names on small screens, followed by compact summaries. Hold keyword strokes for three seconds. Keep dropped objects above their landing surfaces until they slide clear. Reduced motion uses static underlines and immediate state changes.
 
-Content and control standards:
+The [layered zoom reference](https://tympanus.net/codrops/2025/10/29/building-a-layered-zoom-scroll-effect-with-gsap-scrollsmoother-and-scrolltrigger/) informs two relative speeds. Retract the preview, center the title and travel through the nearest middle letter in about 1.04 seconds. Reveal the loaded page through the letter stroke itself. Resume river motion immediately on close and ease the card down over 1.32 seconds. Keep the address centered between project arrows with an inset repository link. Use three macOS window controls and a project-colored cursor. Reverse the same timeline on close, including interruption. Preserve the frozen river position for splashdown to avoid collisions from a forced center drop. [Implementation and evidence](docs/river-card-redesign.md).
 
-- Distinguish real recordings, local interactive simulations, and live products. The video pane states that recordings are unavailable; sandboxes use explicitly labelled sample data and local React state. Neither proves production functionality.
-- Show purpose and Gerard's actual contribution before optional technical detail. Do not invent architecture, guarantees, audience counts, or results.
-- Use SVG icons or simple letter marks for project identity and note categories. Avoid emoji avatars and unexplained decorative counts in future refinements.
-- Give tabs full keyboard behavior, visible selected states, and associated panels. Keep every project reachable by keyboard, including cards partially overlapped in the collection.
-- Project selection is manual; there is no inactivity timer to interrupt reading.
-- Label inputs and progress controls. Pointer actions need keyboard equivalents, including seeking and expanding.
 
-## Type, spacing, and accessibility
+### Showcase content and motion
 
-The main content container is `min(1180px, 88%)`; the room is full width. Preserve shared alignment across text sections. Intro sizing has later overrides in `styles.css`, and `projects-deck.css` also styles the intro and navigation. Read the effective cascade before changing dimensions.
+Use Sandbox for interface demonstrations. Do not repeat repository interface screenshots or captions in the standalone Overview. Use the same expanded project reader inside the monitor. Original concept maps and workflow diagrams may explain the project. Preserve classification, year and skills at phone sizes whenever the card has room. Hold the 1.2x lift through dragging. Let the shadow cross the river edge. Resist vertical pulls progressively outside the banks and spring back on release. Preserve sideways wrapping. On release the title follows the upper-left corner back into place as the summary returns. Supporting text rolls off the left edge with the preview. Keep a mouse-dragged card lifted after release until hover ends.
 
-Use roughly 45–70 characters per line for prose, line height around 1.5–1.8, and enough separation to distinguish headings, dates, and descriptions. Do not shrink essential instructions to preserve a composition. Corners reflect the object: modest browser/control rounding, nearly square paper, circular portrait and small directional controls.
 
-For future UI work, require normal-text contrast of at least 4.5:1, large-text contrast of 3:1, visible keyboard focus, accessible names, and approximately 44px touch targets. Selection and status need more than color. Tooltips supplement labels rather than replace them.
+### River entrance and wake timing
 
-Check relevant layouts at 375, 768, 1024, and 1440px, plus short screens and text zoom. Avoid horizontal page scrolling. Reduced motion must cover JavaScript timers and animation frames as well as CSS. Scope verification to the changed interaction and respect any user limit on checks.
+Spread cards first. Drop ducks and buoys at randomized positions every 200 ms, keeping each above any supporting surface until it slides clear. Reduced motion goes straight to the settled arrangement. Buoy drops use outward contour rings only. Reserve foot-driven wake disturbances for swimming ducks.
 
-## Known gaps for future UI work
 
-These are review findings, not changes made by the repository cleanup:
+### Continuous case studies (2026-12-20)
 
-- `FloatingBubble` still contains emoji reactions; the project showcase now uses SVG controls and has no seeded social counts.
-- Portrait bubbles and the custom cursor still need a coordinated reduced-motion review; section navigation now has an immediate reduced-motion path.
-- The room's separate PDF download uses a root-relative URL. Route it through the existing asset helper when addressing subpath hosting.
+Use one standalone scroll surface. Give the name and summary the full available height below the toolbar. Place the full-screen video between the description and How it works. Slide the dividers over 500ms and use a vertical reveal on phones. Follow any architecture diagram with Built with, What I built and the full-width sandbox. Double the bottom padding of Built with on desktop. Fit the same toolbar and scrolling sections within the physical monitor. A missing recording gets an honest notice. Props enter at 20x scale after 680ms, balanced by kind across the camera center and travelling farther outward on their own side. Scale the pitch, Built with heading and technology labels continuously with reader width.
 
-The ui-ux-pro-max recommendations inform focus, contrast, touch targets, stable layouts, and effect cleanup here. Its generic portfolio grid, blue palette, and alternate fonts do not override the established composition and identity.
 
-## Showcase redesign - 2026-11-28
+### Video and sandbox
 
-The standalone section remains exactly 100dvh. The card field spans the full section behind the heading; its spring targets reserve the heading area and keep the collection in its established vertical band. Full-screen project content scrolls internally with subtle faded edges, so long descriptions and sandboxes cannot change the page section height. The room retains its own monitor height.
-
-The collection replaces the previous next/previous stack and external speech notes. Project facts, contributor roles and evidence remain in content.ts. Six persistent card faces preserve image nodes during resize and rearrangement. Opening is a 520ms slow-in/slow-out transform; closing is 380ms and can interrupt an opening. The card field uses near-critical spring damping, with independent drift and bounded four-pixel bobbing. No motion library or additional dependency is introduced.
-
-Sandboxes remain local workflow demonstrations: Onion concept inspection, Veasna station queues, RAG source inspection, GeekedIn interest matching, High-Lie-ter framing examples and SAME planning perspectives. No fake syncing, model inference, recordings, clinical categorisation or audience counts. Real recordings and fresh product screenshots remain future evidence additions.
-
-The project section magnet aligns at 75% viewport visibility when entering and 80% when moving away, on either side, after the scroll burst settles. Its 600ms slow-in/slow-out alignment is interruptible by wheel, pointer, keyboard or navigation. After a scroll burst settles for 180ms, misalignment within the direction-dependent zone can re-align, including a reversal or a small departure. Continuous scrolling beyond the zone exits; explicit navigation retains its interruption grace period. Reduced motion aligns immediately. The room magnet is unchanged.
-
-
-## Showcase refinement - 2026-11-29
-
-Cards are narrower and slightly taller, with 10px corners (8px on mobile), reduced side padding, a top-right year and a bottom skills list. Lighter green, blue and ash repeat with distinct light/dark tint pairs per project and dark ink type. Alpha-like tint variations are composited against paper into opaque colors to prevent overlapping text showing through. Instrument Serif headings, DM Sans content and Georgia italic skills separate the reading levels; project-specific italics, title measure and letter spacing provide restrained variation. Veasna retains "In progress" until its year is supplied. Narrow cards prioritize title, image and skills; narrow cards omit summaries, with the full description in the project view.
-
-Three footless illustrated mallards share the supplied overhead style. Their sizes scale with viewport width and height in 1 / .8 / .62 proportions. Lifebuoys use flat geometric ring panels, four rope attachments and an open centre: eight alternating red/white panels, four orange panels, and six rainbow panels. Each object initializes at its own dimensions.
-
-Cards retain their established springs and spacing. Small objects use integrated velocity with water drag: buoys drift left at 7px/s; ducks propel themselves slowly and evaluate open-water courses about once per second. Turning is rate-limited, including facing direction, so avoidance does not abruptly spin the artwork. Collision mass is 16 for cards, 1 for buoys and approximately 4-6.4 for ducks, increasing with size. Convex collision hulls follow visible silhouettes without added spacing; contacts use inverse-mass separation and low restitution (.28). Hulls approximate the artwork rather than pixel-perfect alpha. Dense mobile arrangements can still constrain routes. Held props lift visually and leave the collision solver until release; a held release settles at the pointer without adding a click impulse. Ordinary clicks nudge away from the clicked side; keyboard controls remain available.
-
-Circular ink ripples originate at swimming strokes and remain in world coordinates. At most 18 wavefronts live for 2.5 seconds; obstructed sectors are absorbed and moving solids are masked out. This is bounded visual wave propagation, not a full fluid/refraction simulation. Canvas drawing, swimming and steering use the existing animation loop, which sleeps offscreen, in hidden tabs and behind project dialogs. Reduced motion clears ripples and suppresses autonomous motion.
-
-The section boundary above About is removed. Media corners are square. Card-size queries rearrange title and summary side by side in short, wider cards, retaining at least 100px media height; narrow cards reserve at least 64px. Keyword underlines draw left to right over 467ms (1.5 times faster than 700ms), with ease-in-out timing on hover or keyboard focus and immediate changes under reduced motion.
-
-ProjectCardMedia uses each project's optional videoUrl for a muted hover/focus preview. Existing images remain posters and load-error fallbacks. Reduced motion suppresses preview playback; offscreen, hidden-tab, pointer-leave and blur events pause it. The Video tab provides native controls. No demo is invented or added until supplied. See README for replacement instructions.
-
-
-## Showcase categories and weighted release ? 2026-12-03
-
-Onion and Veasna use distinct green tints under Projects. Multimodal RAG, GeekedIn, High-Lie-ter and SAME use distinct blue tints under Hackathons. Their width and height are 88% of the Projects baseline. The standalone Passion draft is almond brown and compact around its Coming soon title; its future populated card will use 90% of the Projects baseline; it has no fabricated media, repository or sandbox. Category labels sit above titles in the year?s DM Sans styling.
-
-Initial positions sample random candidates and score free space across the horizontal seam, with additional separation for matching categories. Props initialize at their own sampled positions, outside the card entrance pile. On crowded mobile screens, available space limits separation. Subsequent card repulsion also favors distance between matching categories.
-
-Released props resolve overlap over time, with inverse-mass displacement giving heavier bodies a small opposing recoil. Reduced motion resolves contacts directly. Card mass scales with area; duck and buoy weights retain their established hierarchy. Pool artwork suppresses browser text/image selection while retaining focus, keyboard rearrangement and normal page scrolling. Project detail text remains selectable.
-
-
-### Card fit and duck feedback refinement
-
-Card faces use intrinsic grid rows for metadata, heading and skills, with the remaining space assigned to media. Type, gaps and padding scale with card width; summaries remain visible on every populated card, including short and narrow cards. Hackathon dimensions are 10% larger than the previous 80% scale, now 88% of Projects. Compact cards scale their text and spacing to retain descriptions and skills. Skills wrap inside the footer. Coming soon drafts contain only their category and title in a compact 124-198px wide, 68-94px tall card.
-
-Slide-off correction builds gradually and settles over up to four seconds rather than snapping or clearing the overlap immediately. Inverse-mass recoil remains. Clicking or holding a duck preserves its facing angle: clicking immediately shows a paper-colored quack bubble for 1.5 seconds, with a pointed tail toward the duck. A short forward swimming burst follows its current facing direction with alternating paddle-speed pulses and a restrained body roll; quiet lowercase variants use 11-12px type, Quack! uses 15px, and QUACK! uses 18px. Repeated clicks replace the current bubble and timers are cleaned up on unmount. Reduced motion uses immediate forward repositioning and text feedback without the waddle.
-
-
-Pickup quacks: bubbles sit 11px closer to the duck, compensating for the lifted pose. Pickup starts immediately with quack/quack. at 1.6-second intervals, grows to mixed-case at 1.1 seconds, then emphatic at 750ms, and reaches QUACK!! at 500ms after about 6.5 seconds. Type grows from 12px to 20px. Brief gaps separate calls. Releasing, cancelling, losing capture, leaving the tab or window, or unmounting stops the pickup sequence; each new pickup restarts calmly. No sound is played and repeated calls do not flood the live region.
-
-
-Hidden prolonged-pickup escalation: after ten seconds, the held duck's QUACK continues growing (20px plus elapsed extra seconds to the power 1.4) until its rendered bubble height reaches the window height, adding another exclamation mark every two seconds. This deliberately overrides normal type-size limits for this Easter egg. The text can exceed viewport width; viewport-overlay clipping preserves page scrolling. Each bubble clears after 72% of its interval, leaving a distinct gap before the next call. Gaps shorten from 448ms to 140ms as the cadence increases. Release still clears it and the next pickup resets to 12px lowercase.
-
-
-2026-12-04: Each additional two seconds of prolonged holding adds one letter to the QUACK length budget. Every call randomly redistributes that budget across Q/U/A/C/K runs, retaining their order and at least one of each letter. Consecutive stretched calls use different distributions while total length grows slowly; punctuation and type growth remain, and a new pickup resets the budget. A zero-size bubble anchor fixes the arrow to the duck; the bubble is bottom-aligned to that anchor, expanding upward and symmetrically sideways without moving its arrow as text grows.
-
-
-Quack overlay refinement: each duck has one speech bubble rendered through a body portal above the page layers, outside the pond seam copies. Its arrow tracks the artwork beak through body rotation, gentle roll and pickup lift, with a small 15px anchor offset. Text expands upward and sideways from that point, clips at the viewport instead of repeating across pond edges, and never intercepts pointer input. The overlay hides when the collection is offscreen or suspended. Its positioning frame is cleaned up when no quacks remain or the component unmounts.
-
-
-Duck exhaustion: when a rendered speech bubble reaches window height, that duck ends its escalation and says exactly "ok I'm tired." at the original 12px size for eight seconds, even if released. It then sleeps while held. On release, its Zs fade over 2.4 seconds and it returns to normal; if released during the farewell, the eight-second message finishes before this fade. Three staggered Zs rise above its head in a curved 4.8-second cycle, growing and fading with a 1.6-second beat. Reduced motion uses a still rising cluster. Sleeping ducks stop steering, swimming and generating new wake ripples, drifting left at the same 7px/s current as buoys; existing water rings dissipate naturally. Sleep feedback shares the single viewport overlay and follows the head; timers and positioning frames are cleaned up on unmount.
-
-
-Spontaneous naps: each duck waits a random 35-90 seconds of eligible visible pond time between naps, excluding holds, keyboard focus and suspension. Naps last 12-26 seconds before the same 2.4-second Z fade. Picking up a sleeper interrupts its nap timer, keeps fading Zs for 1.2 seconds, then starts a fresh calm pickup-quack sequence. Early release or cancellation fades the remaining Zs without delayed quacks. Quiet-motion mode retains the static Z cluster and disables automatic drifting as before.
-
-
-## Page navigation and contact finale ? 2026-12-04
-
-The existing rail's active green marker is now a continuous, draggable scrollbar thumb. Pointer capture supports mouse, pen and touch; nearby section stops gently attract its position and release aligns to the nearest stop with a 700ms quintic slow-in/slow-out curve. Arrow keys, Page Up/Down and Home/End provide keyboard navigation. Wheel, touch, pointer and scroll keys interrupt programmatic travel. A shared navigation signal prevents room/project magnets from competing with explicit travel. Reduced motion uses immediate alignment.
-
-About, softball and leadership have a minimum live viewport height, with fluid type and spacing scoped to the standalone sections. Content may grow beyond the viewport on small screens or at text zoom. After a 180ms scroll pause, 80% viewport coverage captures near a section edge from either direction. Tall sections align their bottom edge when approached from below; the interior remains freely scrollable. The first three sections retain their existing capture thresholds.
-
-Contact includes the footer in its minimum 100dvh composition. Only the centered Back to the top link remains in the footer. Its height scales with the window, approximately 20% below the former 113px height at a 1000px viewport, with a 56px minimum for the link. Analytics remains accessible through the stats keyboard sequence and #desk/analytics.
-
-The finale now waits until the document is within two pixels of the bottom, rather than triggering when its strip enters view. It releases a staggered mix of softballs, ducks, pigs, books, kopi cups and leaves from above the viewport. The small objects share smooth, flat-color 2D surfaces, replacing the earlier faceted shading. These are procedural Three.js models rendered once to transparent sprites, not new personal photographs or downloaded assets.
-
-Matter.js supplies gravity, angular motion, friction, restitution and sleeping. Compound collision bodies follow narrow bands of the rendered silhouettes; the sprites are alpha-trimmed and have no collision padding or fixed landing cells. The objects can touch and stack freely above the footer. The card is a static Matter body: objects land on its edge or fall around it instead of passing through its face. A shared planar angle drives the visible card and the collider, with eased pointer rotation up to 2.6 degrees pushing nearby objects. Resize scales the existing bodies relative to the responsive baseline without restarting the release. The simulation uses fixed 120Hz steps with bounded catch-up, pauses offscreen/hidden and sleeps after settling. Reduced motion computes a settled arrangement before painting. A Canvas fallback keeps the optional decoration independent of WebGL.
-
-Rail drag correction: the global button press rule used `translate: 0 1px`, overriding the thumb's `translate: -50% -50%` and shifting it outside the track. The thumb now explicitly preserves its centering on press, derives its vertical position from measured dot centers, and retains the initial pointer grab offset. The custom cursor listens to pointer events, including captured drags, rather than compatibility mouse events suppressed by preventDefault. Cursor coordinates remain independent of the thumb's magnetic detents.
-
-Implementation ownership: `ContactFinale.tsx` handles the bottom trigger, lifecycle and Matter world; `contactToys.ts` owns generated sprite geometry and silhouette bands. Matter and the toy renderer are lazy-loaded at the bottom. `page-sections.css` owns the reserved landing space and rail press override. The footer link is centered on mobile as well as desktop; the legacy mobile auto-margin is overridden locally.
-
-The closing section and rail are both named "Let's connect!". The contact card is centered in the viewport, with natural growth on short screens. Resume is now a direct link beside email, opening the original PDF in a separate tab using the subpath-aware asset helper. The separate summary is removed; the room's PDF dialog, transcript and download are preserved. The #resume anchor still reaches the closing section. The gl. monogram remains removed.
-
-Object count stays twice the original responsive count (16-64). Independent sizes now range from 1x to 2x the responsive baseline. On narrow screens, that baseline is constrained so the largest object fits through the side channels beside the card. No invisible collision padding is added. Pointer capture and a Matter constraint support lifting and releasing with momentum; the Toss button remains keyboard accessible. Reduced motion settles the scene immediately and suppresses card tilt. Listeners, constraints and animation frames are cleaned up.
-
-A warm overhead light is represented by a static amber-to-walnut surface illumination, cream card, downward soft card shadow and alpha-shaped toy shadows. Toy shadows spread away from the light's horizontal center. This is a lightweight 2D lighting treatment, not a ray-traced lighting engine. Shadows are clipped at the footer floor. The shared card rotation replaces the earlier independent perspective entrance so the physics and visible outline remain aligned.
-
-Verification: production build, twelve targeted desktop/mobile checks plus two card-collision/tilt checks passed. Coverage includes bottom-only release, rail navigation, resize, reduced motion, WebGL fallback, mouse lift/release, new-tab PDF link, centered card and absence of opaque toy pixels inside its face. An initial short-screen failure exposed the section magnet snapping away from the document bottom; bottom resting positions are now excluded from recapture. Other initial failures were old selectors and bitmap equality assumptions invalidated by adding a second direct link and interactive card physics. Visuals reviewed at 375, 768, 1024 and 1440px, including a 600px-tall viewport. Physical touch hardware and whole-site regressions were not tested in this refinement.
-
-## Leadership globe (2026-12-08)
-
-The standalone leadership section is an Experience surface: a tactile globe with four fictional raised continents, a curved map trail, and pinned photographs. It extends the cream/ink/green identity and local fonts. The room corkboard, #desk/leadership dialog, page order, scroll magnets and site rail stay separate.
-
-**Two states.** Inactive, wide screens retain the globe at the right edge. Inactive framing reserves max(30% of window width on wider layouts, rightmost station label + 24px), allowing up to 70% window coverage where the trail leaves room. Phones retain the 40% boundary. The terrain/print/pin silhouette stays clear of trail words. Narrow screens show more of the globe offscreen; a subtle overview yaw presents usable photographs in that exposed slice. Selecting a print shifts the globe right to hide about 30% of its diameter on wide screens, or more where the available width requires it, and rotates the selected print into the visible hemisphere. The trail remains usable; the sign occupies the measured gap between trail and globe. Phones compact the trail and place the narrow, internally scrollable sign above the exposed globe. A nonmodal paper sign drops on two ropes with the original museum's gravity/slack-rope spring. It shows the existing description and retracts on Close or Escape, restoring focus. Dragging, reset and arrow navigation return to exploration. The page remains scrollable during inspection.
-
-**Material and light.** Fictional coasts rise about .033 above the unit sphere, with additional mountain relief. The 640 x 448 raised sphere now uses analytic, screen-filtered material detail rather than enlarged color/bump textures or random pixel grain. Rounded instanced moss cushions add true surface depth and silhouette variation. Smooth water has .14 roughness, a water-only clearcoat, subtle swell normals and a generated prefiltered sky/sun reflection. White fronts cluster along a stylised streamfunction with zonal wind bands, hemisphere-signed basin gyres and a constant coastal boundary; this is physics-informed artwork, not a climate/fluid simulation. Small, slightly raised white caps at both poles contain no moss or photos. Warm left sunlight, hemisphere fill, soft shadows and the continuous cream/contact illumination remain. Prints and pins stay in the scene at all orientations, naturally occluded by the globe. Every print uses a local east/north/radial basis: its top points toward the north pole, with no decorative roll. The former per-photo rotation field is removed.
-
-**Wayfinding.** The dotted map trail has four semantic stops: Temasek Hall, National Service, Eunoia JC, Catholic High. The route is flush left and its two edge endpoints form a portal loop. The actual top-view Three.js plane always targets the shorter measured arc; during a crossing, complementary halves appear at both endpoints. Its cream nose has no orange ball and its tail stabilisers are smaller. Both width and height influence the route's footprint and curvature. Concentric station marks lie directly on the path. Unboxed local serif labels sit clear of the line; phone labels have a narrow cartographic letter outline for legibility over the globe. The trail remains visible and interactive during inspection. The visible instruction is "Drag to rotate, click to inspect!"; the Browse photographs button is removed. All photos remain available through keyboard focus; that semantic list becomes the visible photo browser on WebGL failure. Empty and failed images keep description access.
-
-**Motion and access.** Direct two-axis mouse/touch rotation is slower, with stronger release friction and unlimited longitude turns, without idle spin. Latitude is bounded: resistance starts 0.12 radians before either pole reaches the center, approaches a hard 90-degree limit, and settles back with a critically damped spring on release. Reduced motion applies the resting bound directly. The rendered pitch, including phone inspection framing, can never pass either pole. Sensitivity is 2.4 radians per section height, speed caps at 1.8 radians/second, and friction decays velocity at 3.6/second. Arrows/Shift+arrows/Home remain available; the bottom reset button is removed. Photo framing and continent travel use 1150ms quintic slow-in/slow-out transitions; return framing accelerates from rest. The sign retains the museum's physical bounce and 300ms accelerating retraction. Reduced motion removes spring travel and momentum and makes framing/target changes immediate. Wheel scrolling and the site rail remain native exits. Pixel density is 1.5 to 2x; rendering suspends offscreen/hidden and wakes for input, motion, textures and resize. No new dependency, storage or backend is introduced; GPU resources, observers, listeners, frames and timers are cleaned up.
-
-**Content truth.** The three supplied photographs still have groupId `to-sort`. Their temporary placement on the first continent is visual staging through `placementId`, not a confirmed Temasek association. The sign explicitly says their association and description need confirmation. Other prints remain labelled placeholders; no biographical stories were invented. Original assets/provenance remain intact; the globe and plane introduce no raster assets.
-
-Both aircraft now share a per-section journey channel and one globe-owned visible-time clock. The trail keeps its shortest measured route, mirrored seam halves, damped heading, body lift and sun-directed silhouette shadow, while sampling the same departure, phase and arrival as the globe. Automatic trips, station clicks and unlocked photo inspection use the same destination; station emphasis remains a separate visitor selection. A station click latches its continent: both aircraft complete that trip and stay parked there until direct mouse/touch rotation accumulates .035 radians (about two degrees), or an arrow-key rotation releases it. A new station replaces the latch. Focus, clicks without rotation, Home, resize and programmatic camera travel do not release it; photo inspection does not retarget a latched flight. Dragging, arrows, Home and photo-focus previews leave the journey unchanged. A grounded request queues until its randomly chosen 10-20 second stop completes; an airborne request reroutes from the current position and altitude. Reduced motion lands both directly, then suppresses autonomous travel. The original 1100ms spool/capped translation remains for the pre-link trail; the existing WebGL-unavailable view hides trail/scene and exposes the photo browser.
-
-Station selection is independent of the plane's current continent. All stations start unselected; clicking selects one, while clicking/focusing outside the station buttons or pressing Escape clears selection. Upright labels rest at 75% opacity. Selection scales a label to 110% and opacity to 100%, with its station ring/core enlarging over the same 550ms slow-in/slow-out curve. Selected stations retain their underline after the pointer leaves; it retracts when selection clears unless hover/focus still applies. Hover/focus underlines grow and retract at the left origin over matching 550ms slow-in/slow-out transitions, so interruptions reverse along the same edge. Reduced motion applies the states immediately. The 3D plane is rendered into persistent body/shadow canvases for both display copies before its temporary WebGL renderer is released, avoiding reliance on a once-drawn WebGL buffer remaining visible.
-
-Ownership: `LeadershipGlobe.tsx` owns lifecycle, semantic access, state and sign physics; its CSS owns composition. `LeadershipTrail.tsx` owns responsive route geometry, station placement, shortest-loop travel and split-end wrapping. `leadershipGlobeScene.ts` owns terrain, instanced moss, light, framing, rotation and prints; `leadershipGlobeMaterial.ts` owns analytic surface shading and the generated reflection environment. `leadershipPlane.ts` exports the shared procedural aircraft model and owns the trail artwork snapshots/seam copies; the globe mounts another instance in its own lit scene. `leadershipGlobeContent.ts` owns content and staged placement. Unused corkboard coordinates, widths, tones and boardSettings have been removed from the content schema; the section and its test/docs now use Leadership Globe names. See [editing and restoration notes](docs/leadership-globe.md).
-
-The trail targets 50dvh, with 900ms eased height/width/top transitions. ResizeObserver reshapes the measured cubic route and keeps stations and plane attached throughout. Constant pixel dash spacing adds/removes dots naturally. Station arc distances use cumulative cubic lengths, avoiding dense resampling during resize.
-
-Plane lifecycle ownership stays inside the navigator, through its actual aircraft host ref. Cached CPU ImageData repopulates all four body/shadow canvases after replacement; the globe never owns this unrelated display. This prevents the confirmed development-session disappearance that fresh reload checks missed.
-
-The globe maximum grows by up to 1.1x from its previous 1.2x responsive size, with a final visibleHeight / 2.16 silhouette cap. When the phone sign opens, framing interpolates both position and radius: the complete globe fits below the sign with at least 40% of its diameter exposed horizontally. This prevents the lower section boundary slicing the lowered sphere. Desktop inspection continues to reserve the sign and measured trail. Native section scrolling leaves position and orientation unchanged; the former reveal translation/spin and its scroll listener are removed. Offscreen/hidden scenes still sleep.
-
-The globe aircraft uses the exact cream/orange/blue trail geometry at .1392 globe units: another 1.6x increase from .087 (2.4x its initial .058 scale). It shares the directional sun and scene shadows, with normal depth occlusion and no longitude cutoff. Great-circle paths keep the 24 + 9 * arc-radians reference duration; relative to the preceding profile, takeoff/landing run about 2x faster and cruise 3x faster. The corresponding reference clock rates are 2 and 3.6, with smooth transitions. Both aircraft still share every elapsed-time sample and arrival.
-
-Landing keeps the doubled final approach arc, but descent now begins earlier in the flight. The aircraft eases down from .19 cruise height to a low, arc-scaled approach height (nominal four-degree glide geometry, capped at .0304). The final approach follows remaining ground distance with gentle slope capture and a flare through its last 22%, rather than dropping from full cruise altitude beside the destination. A restrained nose attitude accompanies takeoff/descent/flare and settles level on touchdown. This is authored visual motion, not a flight simulator.
-
-Initial/arrival ground stops still last 10-20 seconds. A latched arrival stays parked after that interval; once exploration releases the latch, any remaining minimum stop is respected before automatic travel resumes. Offscreen/hidden time advances neither aircraft. Autonomous globe rendering remains capped at 30fps and sleeps once a latched plane is parked and its ground interval is complete.
-
-Verification (2026-12-08): the production build passed with the existing large-chunk warning. Eight applicable scoped desktop/mobile checks passed across the final material run and corrected motion recheck, covering photo inspection/focus, reduced-motion resizing, image/WebGL fallback and the exact speed cap during retargeting. Both direct-photo checks passed again after increasing the terrain mesh to 640 x 448. Earlier in this refinement, eleven scoped cases passed with one platform skip, including touch and bidirectional section fit. Materials were inspected at 375/768/1024/1440/1920px and a short viewport; both empty caps were inspected face-on, along with active photo/sign framing. No shader compilation errors, page errors or horizontal overflow were observed in the captures. Whole-site regressions, physical-device performance and text zoom remain outside this check. Detailed test timing/rounding corrections and implementation notes are in docs/leadership-globe.md.
-
-Latest bounds/orientation/easing refinement: the production build passed. Eleven applicable scoped cases passed across the 10-pass focused run and corrected pole-input recheck, with one platform skip. Mouse/touch pole resistance and spring return, keyboard bounds, photo picking/framing/focus, retained plane destination, capped entrance speed, 60% viewport limits and station clearance were checked. Five default layouts from 320px to 1920px and active states were inspected; held and returned polar views stayed upright. See the leadership notes for exact measurements and the mobile test-target correction.
-
-Leadership flight refinement (2026-12-09): final build passed with the existing bundle warning; all 30 applicable scoped leadership checks passed across the full run and a focused recheck after two test-timing corrections. The live-update aircraft regression passed. Responsive framing and a midflight aircraft were visually inspected; whole-site and physical-device performance remain outside scope. See docs/leadership-globe.md for exact evidence and limitations.
-
-Linked aircraft refinement (2026-12-09): faster cruise, doubled approach distance, 10-20 second ground stops and 1.5x model scale now share one destination/timeline with the trail. Final build, ten linked-flight checks and the live-update regression passed; the broader leadership run passed 38 applicable cases with four skips. See docs/leadership-globe.md for exact coverage, timing corrections and limits.
-
-Station-lock/landing refinement (2026-12-09): selected stations latch both aircraft until a small direct globe rotation; speeds are doubled for takeoff/landing and tripled for cruise relative to the preceding version, and the globe model is another 1.6x larger. Early descent, low approach and a gentle flare replace the high final drop. Final build and live-update checks passed; all 44 applicable scoped browser cases passed across the combined run and two updated photo-lock expectations. Exact evidence and limits are in docs/leadership-globe.md.
+Reserve one reader height below the toolbar for each section. Center the unlabelled 16:9 player with 6.75px corners and side gutters. Allow 1.3x the previous display size up to 2496 by 1404 within the available reader width and height. Preserve the accessible video name. Keep matte-black wood rails fixed around the sand and screen, with grain running lengthwise. Use loose sand without rake marks or rings. Drain unevenly at the bottom of the showcase, with grains slipping downhill and no liquid splash. Run the reveal alongside loading, retaining the final layer until ready. Reduced motion skips the animation. Reset on project changes and exit. Use the same bottom-triggered sandbox in the monitor.

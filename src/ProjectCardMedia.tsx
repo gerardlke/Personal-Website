@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Film } from 'lucide-react';
 import type { Project } from './content';
 import { asset } from './assets';
 
 export const projectVideoSource = (path: string) => /^(https?:|blob:)/.test(path) ? path : asset(path);
 
-/** Set videoUrl in content.ts; the repository image remains its poster and fallback. */
-export function ProjectCardMedia({ project }: { project: Project }) {
+/** Only real supplied recordings are previews; project images stay in the detail view. */
+export function ProjectCardMedia({ project, style }: { project: Project; style?: CSSProperties }) {
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -31,7 +32,7 @@ export function ProjectCardMedia({ project }: { project: Project }) {
       button.removeEventListener('click', pause); document.removeEventListener('visibilitychange', visibility);
     };
   }, [project.videoUrl, failed]);
-  return <span className="project-card-art">
-    {project.videoUrl && !failed ? <><video ref={video} src={projectVideoSource(project.videoUrl)} poster={project.image ? asset(project.image) : undefined} muted loop playsInline preload="none" aria-label={`${project.name} demo preview`} onError={() => setFailed(true)}/><span className="project-card-video-label">Demo video</span></> : project.image ? <img src={asset(project.image)} alt={project.imageAlt} draggable={false}/> : <span className="project-clinic-art"><span>Registration</span><span>Triage</span><span>Consult</span><span>Pharmacy</span><small>Clinic workflow</small></span>}
+  return <span className="project-card-art" style={style}>
+    {project.videoUrl && !failed ? <><video ref={video} src={projectVideoSource(project.videoUrl)} muted loop playsInline preload="none" aria-label={`${project.name} demo preview`} onError={() => setFailed(true)}/><span className="project-card-video-label">Demo video</span></> : <span className="river-video-empty"><Film aria-hidden="true" size={22} strokeWidth={1.25}/><span>{failed ? 'Preview unavailable' : 'Demo video'}</span><small>{failed ? 'Open project to explore' : 'Recording not supplied'}</small></span>}
   </span>;
 }

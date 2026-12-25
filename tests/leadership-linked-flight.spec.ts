@@ -1,11 +1,34 @@
-﻿import { test, expect } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 import { cruiseRate, flightDuration, groundStop, landingAltitude, landingDistance, landingStart, previousLandingDistance, sampleJourney } from '../src/leadershipJourney';
+import { Quaternion, Vector3 } from 'three';
+import { createFlightPath } from '../src/leadershipFlightPath';
+import { leadershipSun } from '../src/leadershipSun';
 
-test('phase speeds double takeoff/landing and triple the preceding cruise while preserving approach distance', () => {
+test('departure retains its forward tangent even when the destination is behind it', () => {
+  const start = new Vector3(0, 0, 1), nose = new Vector3(0, 1, 0), end = new Vector3(0, -1, 0);
+  const path = createFlightPath(start, end, nose);
+  const step = path.at(.001, new Vector3()).sub(start).normalize();
+  expect(step.dot(nose)).toBeGreaterThan(.99);
+  expect(path.at(1, new Vector3()).distanceTo(end)).toBeLessThan(1e-8);
+  for (let i = 0; i <= 100; i++) expect(path.at(i / 100, new Vector3()).length()).toBeCloseTo(1, 8);
+  const sample = sampleJourney(1.15, 40);
+  expect(sample.distance).toBeGreaterThan(0);
+  expect(sample.altitude).toBeGreaterThan(0);
+  expect(sample.altitude * .19 / (sample.distance * path.length)).toBeLessThan(.6);
+});
+
+test('local sunlight completes a daily orbit with noon overhead', () => {
+  const at = (hours: number, day = 11) => leadershipSun(new Date(2026, 11, day, hours));
+  expect(at(12).x).toBeCloseTo(0); expect(at(12).y).toBeCloseTo(1);
+  expect(at(6).x).toBeCloseTo(-1); expect(at(18).x).toBeCloseTo(1);
+  expect(at(0).y).toBeCloseTo(-1); expect(at(9, 12)).toEqual(at(9));
+});
+
+test('responsive takeoff retains cruise timing and doubled approach distance', () => {
   const base = 48, duration = flightDuration(base);
   expect(cruiseRate(.4)).toBeCloseTo(1.2 * 3, 10);
   expect(cruiseRate(.1)).toBe(2); expect(cruiseRate(.9)).toBe(2);
-  expect(duration).toBeLessThan(base / 2); expect(duration).toBeGreaterThan(base / 3.6);
+  expect(duration).toBeLessThan(base / 2); expect(duration).toBeGreaterThan(base / 4.5);
   let lo = 0, hi = duration;
   for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (sampleJourney(mid, base).progress < landingStart) lo = mid; else hi = mid; }
   const approach = sampleJourney((lo + hi) / 2, base);
@@ -37,16 +60,27 @@ async function synchronized(page: import('@playwright/test').Page) {
 
 test.describe('linked aircraft', () => {
   test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.clock.install(); await page.goto('/');
     await page.locator('#leadership').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await expect(page.locator('.lg-canvas')).toHaveAttribute('data-flight-duration', /\d/);
+    await expect.poll(async () => {
+      await page.locator('#leadership').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      return page.locator('.lg-canvas').getAttribute('data-flight-duration');
+    }, { timeout: 60000 }).toMatch(/\d/);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.room-placeholder')).toHaveCount(0);
     await page.locator('#leadership').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 5000));
+    const initialWait = Number(await page.locator('.lg-canvas').getAttribute('data-flight-wait'));
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect.poll(async () => {
+      await page.locator('#leadership').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await page.clock.runFor(100);
+      return Number(await page.locator('.lg-canvas').getAttribute('data-flight-wait'));
+    }).toBeLessThan(initialWait);
   });
 
-  test('automatic trips share their destination, hold 10–20s, and land on the same clock', async ({ page }) => {
+  test('automatic trips share their destination, hold 10�20s, and land on the same clock', async ({ page }) => {
     const globe = page.locator('.lg-canvas'), trail = page.locator('.lg-trail');
     const stop = Number(await globe.getAttribute('data-flight-ground-duration'));
     expect(stop).toBeGreaterThanOrEqual(10); expect(stop).toBeLessThanOrEqual(20);
@@ -54,7 +88,7 @@ test.describe('linked aircraft', () => {
     expect((await globe.getAttribute('data-flight-landings'))!.split(',')).toHaveLength(4);
     const origin = await globe.getAttribute('data-flight-destination');
     const remaining = Number(await globe.getAttribute('data-flight-wait'));
-    await advance(page, remaining * 1000 + 1000);
+    await advance(page, remaining * 1000 + 400);
     await expect(globe).toHaveAttribute('data-flight', 'takeoff');
     await synchronized(page);
     await expect(trail).toHaveAttribute('data-flying', 'true');
@@ -64,6 +98,24 @@ test.describe('linked aircraft', () => {
     await expect(globe).toHaveAttribute('data-flight', 'cruise'); await synchronized(page);
     expect(Number(await trail.getAttribute('data-altitude'))).toBeGreaterThan(0);
     expect(Number(await trail.getAttribute('data-altitude'))).toBeLessThanOrEqual(1);
+    const poses: { position: number[]; heading: number[] }[] = [];
+    for (let i = 0; i < 12; i++) {
+      await page.clock.runFor(40);
+      poses.push(await globe.evaluate(el => {
+        const data = (el as HTMLElement).dataset;
+        return { position: data.flightPosition!.split(',').map(Number), heading: data.flightHeading!.split(',').map(Number) };
+      }));
+    }
+    for (let i = 1; i < poses.length - 1; i++) {
+      const position = new Vector3(...poses[i].position as [number, number, number]);
+      const radial = position.clone().normalize();
+      const movement = new Vector3(...poses[i + 1].position as [number, number, number]).sub(new Vector3(...poses[i - 1].position as [number, number, number]));
+      movement.addScaledVector(radial, -movement.dot(radial)).normalize();
+      const q = poses[i].heading;
+      const nose = new Vector3(0, 1, 0).applyQuaternion(new Quaternion(q[0], q[1], q[2], q[3]));
+      nose.addScaledVector(radial, -nose.dot(radial)).normalize();
+      expect(nose.dot(movement)).toBeGreaterThan(.995);
+    }
     const elapsed = Number(await globe.getAttribute('data-flight-elapsed'));
     await advance(page, (duration * .9 - elapsed) * 1000);
     await expect(globe).toHaveAttribute('data-flight', 'landing'); await synchronized(page);
@@ -76,17 +128,20 @@ test.describe('linked aircraft', () => {
     expect(nextWait).toBeGreaterThan(9.8); expect(nextWait).toBeLessThanOrEqual(20);
   });
 
-  test('station requests queue during ground stops and reroute both aircraft in midair', async ({ page }) => {
+  test('station requests depart during camera rotation and reroute both aircraft in midair', async ({ page }) => {
     const globe = page.locator('.lg-canvas'), trail = page.locator('.lg-trail');
     const parked = await globe.getAttribute('data-flight-position');
     await page.getByRole('button', { name: 'Catholic High', exact: true }).click(); await page.clock.runFor(80);
-    await synchronized(page); await expect(globe).toHaveAttribute('data-flight', 'parked');
-    await expect(globe).toHaveAttribute('data-flight-position', parked!);
-    await expect(trail).toHaveAttribute('data-flying', 'false');
-    const remaining = Number(await globe.getAttribute('data-flight-wait'));
-    await advance(page, remaining * 1000 + 3000);
+    await synchronized(page); await expect(globe).toHaveAttribute('data-flight', 'takeoff');
+    await expect(globe).toHaveAttribute('data-flight-wait', '0.00000');
+    await page.clock.runFor(1100);
+    expect(await globe.getAttribute('data-flight-position')).not.toBe(parked);
+    expect(Number(await globe.getAttribute('data-flight-altitude'))).toBeGreaterThan(.03);
     await expect(trail).toHaveAttribute('data-flying', 'true'); await synchronized(page);
+    const before = (await globe.getAttribute('data-flight-heading'))!.split(',').map(Number);
     await page.getByRole('button', { name: 'National Service', exact: true }).click(); await page.clock.runFor(80);
+    const after = (await globe.getAttribute('data-flight-heading'))!.split(',').map(Number);
+    expect(2 * Math.acos(Math.min(1, Math.abs(before.reduce((sum, n, i) => sum + n * after[i], 0))))).toBeLessThan(.3);
     await synchronized(page); await expect(globe).toHaveAttribute('data-flight-destination', 'national-service');
     expect(Number(await globe.getAttribute('data-flight-altitude'))).toBeGreaterThan(0);
     await page.setViewportSize({ width: 768, height: 900 }); await page.clock.runFor(120);

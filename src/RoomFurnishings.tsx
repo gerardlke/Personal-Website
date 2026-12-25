@@ -43,7 +43,6 @@ export function RoomShelf({onAlbum}:{onAlbum:(name:string)=>void}){return <group
  {books.map(b=><group key={b.name} position={[b.x,.66,-.3]} onClick={e=>{if(b.name!=='Awards' && e.delta<6){e.stopPropagation();onAlbum(b.name)}}}><RoundedBox args={[b.w-.034,1.10,.72]} position={[0,0,-.012]} radius={.008} smoothness={3} castShadow receiveShadow><meshStandardMaterial color="#e9e0ca" roughness={.95}/></RoundedBox>
  {[ -1,1 ].map(n=><RoundedBox key={n} args={[.018,1.16,.78]} position={[n*(b.w/2-.009),0,0]} radius={.006} smoothness={3} castShadow><meshStandardMaterial color={b.color} roughness={.82}/></RoundedBox>)}
  <RoundedBox args={[b.w,1.16,.045]} position={[0,0,.369]} radius={.012} smoothness={4} castShadow><meshStandardMaterial color={b.color} roughness={.85}/></RoundedBox>
- {Array.from({length:12},(_,i)=><mesh key={i} position={[-b.w*.36+i*b.w*.065,.553,-.012]}><boxGeometry args={[.0015,.002,.706]}/><meshStandardMaterial color="#c7bda7" roughness={1}/></mesh>)}
  {b.name==='Awards'&&<mesh position={[0,-.38,.399]} rotation={[Math.PI/2,0,0]}><torusGeometry args={[.045,.007,8,24]}/><meshStandardMaterial color="#cabd9d" metalness={.6} roughness={.4}/></mesh>}
 <group scale={[b.w,1.16,1]}><Spine name={b.name} color={b.color}/></group></group>)}
  <mesh name="shelf-diffuser" position={[.1,-.09,-.03]}><boxGeometry args={[4.1,.025,.035]}/><meshStandardMaterial color="#ffe1a8" emissive="#ffbf66" emissiveIntensity={3}/></mesh>

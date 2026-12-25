@@ -7,6 +7,8 @@ related_targets: ["src/Experiences.tsx", "src/ResumePaper.tsx", "src/styles.css"
 
 # Desk refinement
 
+> Historical surface brief. The current six-section path, leadership spacing and project river are governed by [DESIGN.md](../../DESIGN.md), [index.md](../../index.md), and the [handover](../../docs/handover.md). Retain older verification as dated evidence, not a current implementation claim.
+
 Mode: Experience, with Read sections beneath. User requested six specific interaction/layout improvements on 14 November 2026; preserve the approved warm oak, cream, ink and green world.
 
 WORLD: Personal desk, with the user's original portrait and explicit aspiring AI/backend role. Existing type pairing retained.

@@ -21,10 +21,10 @@ test('room lighting switches without moving the camera or resetting content', as
  await toggle.click();await page.waitForTimeout(100);await toggle.click();
  await page.waitForTimeout(550);await expect(room).toHaveCSS('background-color','rgb(32, 37, 34)');
  await room.locator('[data-item=projects]').click();await page.waitForTimeout(1400);
- await room.getByRole('button',{name:'Project Veasna',exact:true}).click();
+ await room.getByRole('button',{name:'Next project: Project Veasna',exact:true}).click();
  await page.emulateMedia({reducedMotion:'reduce'});
  await toggle.focus();await page.keyboard.press('Space');
  await expect(room).toHaveAttribute('data-lighting','light');
- await expect(room.getByRole('button',{name:'Project Veasna',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(room.locator('.desc-main-title')).toHaveText('Project Veasna');
  await expect(room).toHaveAttribute('data-active','projects');
 });

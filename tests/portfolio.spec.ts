@@ -111,11 +111,10 @@ test('3D room, project screen, hinged book and contact card', async ({ page }, i
   await room.locator('[data-item=projects]').click();
   await expect(room).toHaveAttribute('data-active','projects');
   await page.waitForTimeout(1400);
-  const tab = room.getByRole('tab',{name:'Project Description'});
-  await expect(tab).toBeFocused();
-  await room.getByRole('button',{name:'Project Veasna',exact:true}).click();
-  await expect(room.getByRole('button',{name:'Project Veasna',exact:true})).toHaveAttribute('aria-pressed','true');
-  await room.getByRole('tab',{name:/Project Description/}).click();
+  const reader = room.getByRole('region',{name:'Project details'});
+  await expect(reader).toBeFocused();
+  await page.screenshot({path:info.outputPath('screen.png')});
+  await room.getByRole('button',{name:'Next project: Project Veasna'}).click({timeout:10000});
   await expect(room.locator('.desc-main-title')).toHaveText('Project Veasna');
   await page.screenshot({scale:'css',path:`.impeccable/review/3d-${info.project.name}-projects.png`});
   await page.keyboard.press('Escape');
@@ -155,13 +154,14 @@ test('room stories, PDF download, reduced motion and existing analytics', async 
   await expect(room.locator('canvas[data-engine]')).toBeVisible();
   await room.locator('[data-item="leadership"]').click();
   await expect(room.locator('.room-pinboard')).toBeFocused();
-  await expect(room.locator('.room-polaroid')).toHaveCount(12);
-  await room.getByRole('button', {name:'Zoom polaroid 1: Learning to lead', exact:true}).click();
+  await expect(room.locator('.room-polaroid')).toHaveCount(3);
+  await room.getByRole('button', {name:'Zoom polaroid 1: A shared moment', exact:true}).click();
   await expect(room.locator('.polaroid-caption')).toBeVisible();
   await room.getByRole('button', {name:'Show entire corkboard'}).click();
   await page.screenshot({scale:'css',path:`.impeccable/review/3d-${info.project.name}-leadership.png`});
   await room.locator('[data-item="resume"]').click();
   await expect(room.locator('.resume-experience canvas')).toHaveCount(2,{timeout:20000});
+  await expect(room.locator('.resume-transcript p')).toHaveText(/\S/);
   const downloaded=page.waitForEvent('download');
   await room.locator('.room-resume-download').click();
   expect((await downloaded).suggestedFilename()).toBe('Gerard-Lum-Resume.pdf');
@@ -178,7 +178,7 @@ test('room stories, PDF download, reduced motion and existing analytics', async 
   await page.keyboard.type('stats');
   await expect(page.getByRole('dialog').getByText(/Local preview only/)).toBeVisible();
   await page.keyboard.press('Escape');
-  for(const id of ['projects','about','softball','leadership','resume','contact']) await expect(page.locator(`#${id}`)).toBeAttached();
+  for(const id of ['projects','about','leadership','resume','contact']) await expect(page.locator(`#${id}`)).toBeAttached();
 });
 
 test('WebGL fallback still opens content and normal portfolio navigation', async ({page}) => {
@@ -194,6 +194,6 @@ test('WebGL fallback still opens content and normal portfolio navigation', async
   await page.locator('.room-fallback').getByRole('button',{name:'Contact card'}).click();
   await expect(page.getByRole('dialog').getByRole('link',{name:/gerardlke7@gmail.com/})).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.locator('nav').getByRole('link',{name:'Projects',exact:true}).click();
+  await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: 'Projects', exact: true }).click();
   await expect.poll(() => page.locator('#projects').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(5);
 });

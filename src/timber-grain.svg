@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="64" preserveAspectRatio="none" viewBox="0 0 720 64">
+  <filter id="wood" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+    <feTurbulence type="fractalNoise" baseFrequency=".006 .38" numOctaves="3" stitchTiles="stitch" result="fibers"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".009 .024" numOctaves="3" stitchTiles="stitch" result="warp"/>
+    <feColorMatrix in="warp" values="0 0 0 0 .5  0 1 0 0 0  0 0 0 0 0  0 0 0 0 1" result="knots"/>
+    <feDisplacementMap in="fibers" in2="knots" scale="17" xChannelSelector="R" yChannelSelector="G"/>
+    <feColorMatrix values=".39 0 0 0 -.068  .39 0 0 0 -.067  .39 0 0 0 -.06  0 0 0 0 1"/>
+  </filter>
+  <rect width="100%" height="100%" filter="url(#wood)"/>
+</svg>

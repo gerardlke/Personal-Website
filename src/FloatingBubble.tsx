@@ -1,40 +1,7 @@
 import { useState, useRef, useEffect, useCallback, type PointerEvent } from 'react';
 
-export interface DynamicBubbleData {
-  id: string;
-  tag: string;
-  title: string;
-  subtitle: string;
-  placement: 'left-top' | 'right-top' | 'left-bottom' | 'bottom-center' | 'top-center';
-  icon?: 'sparkles' | 'quote' | 'coffee';
-}
-
-const DEFAULT_BUBBLES: DynamicBubbleData[] = [
-  {
-    id: 'intro',
-    tag: 'Gerard',
-    title: 'Hey there, I’m Gerard.',
-    subtitle: 'Always happy to talk systems, code, or softball.',
-    placement: 'left-top',
-    icon: 'sparkles',
-  },
-  {
-    id: 'drink',
-    tag: 'Daily Fuel',
-    title: 'Kopi C Peng Siu Dai',
-    subtitle: 'Less sugar, full speed ahead.',
-    placement: 'right-top',
-    icon: 'coffee',
-  },
-  {
-    id: 'quote',
-    tag: 'Mindset',
-    title: 'First make it work.',
-    subtitle: 'Then make it right, then make it fast.',
-    placement: 'left-bottom',
-    icon: 'quote',
-  },
-];
+import { DEFAULT_BUBBLES, type DynamicBubbleData } from './content';
+export type { DynamicBubbleData } from './content';
 
 const EMOJI_CYCLES = ['❤️', '😂', '😊', '☕', '🔥', '✨', '💯', '🚀'];
 
@@ -43,9 +10,6 @@ const GAP = 16;
 
 /** Orbital radius multiplier (balanced clearance from profile photo) */
 const ORBIT_RADIUS_SCALE = 1.05;
-
-/** Minimum angular separation between two bubbles to avoid overlapping (~54.4 deg) */
-const MIN_SEPARATION = 0.95;
 
 /** Base resting home angles for the 3 bubbles around the photo */
 const BUBBLE_HOME_ANGLES: Record<string, number> = {
@@ -86,9 +50,10 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
   const [particles, setParticles] = useState<{ id: number; bubbleId: string; emoji: string; x: number; y: number }[]>([]);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [draggingId, setDraggingId] = useState<string | null>(null);
-  const [isResizing, setIsResizing] = useState(false);
 
   const bubbleRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const wakeRef = useRef<() => void>(() => {});
+  const containerRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef(0);
   const emojiIdxRef = useRef(0);
 
@@ -122,205 +87,166 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
     hasMoved: false,
   });
 
-  // Track window resize to activate smooth transition only during size changes
+  // Demand-driven physics; native section positioning handles scrolling.
   useEffect(() => {
-    let resizeTimer: number;
-    const handleResize = () => {
-      setIsResizing(true);
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => setIsResizing(false), 380);
+    let animId = 0, visible = false, dirty = true;
+    let lastTime = 0;
+    const container = containerRef.current!;
+    const photo = photoRef?.current;
+    if (!photo) return;
+    const intro = photo.closest('.intro')!;
+    const copy = intro.querySelector('.intro-copy')!;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const transitions = new Map<EventTarget, Set<string>>();
+    type Box = { x: number; y: number; w: number; h: number };
+    let geometry: { photo: DOMRect; intro: DOMRect; copy: DOMRect; width: number; photoR: number };
+    const targets: Record<string, Box> = {};
+    let placementKey = '';
+    const sizes: Record<string, { w: number; h: number }> = {};
+    const poses: Record<string, { x: number; y: number; vx: number; vy: number }> = {};
+    const localRect = (el: Element, origin: DOMRect) => {
+      const r = el.getBoundingClientRect();
+      return new DOMRect(r.left - origin.left, r.top - origin.top, r.width, r.height);
     };
-    window.addEventListener('resize', handleResize, { passive: true });
-    return () => {
-      window.removeEventListener('resize', handleResize);
-      window.clearTimeout(resizeTimer);
+    const wake = () => { if (!animId && visible && !document.hidden) animId = requestAnimationFrame(update); };
+    wakeRef.current = wake;
+    const invalidate = () => { dirty = true; wake(); };
+    // ResizeObserver does not report transforms, including portrait hover expansion.
+    const transition = (event: Event) => {
+      if (!(event instanceof TransitionEvent) || !(event.target instanceof Element) || event.target.closest('.floating-3d-bubble')) return;
+      // Color, shadow and transform transitions do not change orbit geometry.
+      if (!/^(width|height|min-height|max-width|font-size|gap|padding.*|margin.*)$/.test(event.propertyName)) return;
+      const properties = transitions.get(event.target) ?? new Set<string>();
+      if (event.type === 'transitionrun') properties.add(event.propertyName);
+      else properties.delete(event.propertyName);
+      if (properties.size) transitions.set(event.target, properties);
+      else transitions.delete(event.target);
+      invalidate();
     };
-  }, []);
-
-  // Main 60fps RAF loop: multi-body collision, tension physics, arrow tracking to corners
-  useEffect(() => {
-    let animId: number;
+    intro.addEventListener('transitionrun', transition);
+    intro.addEventListener('transitionend', transition);
+    intro.addEventListener('transitioncancel', transition);
+    photo.addEventListener('pointerenter', wake);
+    photo.addEventListener('pointerleave', wake);
+    const resize = new ResizeObserver(invalidate);
+    [intro, photo, copy, ...Object.values(bubbleRefs.current)].forEach(el => { if (el) resize.observe(el); });
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      container.style.visibility = visible ? 'visible' : 'hidden';
+      container.querySelectorAll<HTMLElement>('.bubble-sway-motion').forEach(el => { el.style.animationPlayState = visible && !document.hidden ? '' : 'paused'; });
+      if (!visible) { cancelAnimationFrame(animId); animId = 0; lastTime = 0; }
+      else invalidate();
+    });
+    intersection.observe(intro);
+    document.addEventListener('visibilitychange', invalidate);
+    reduced.addEventListener('change', invalidate);
     let prevLayouts: Record<string, BubbleComputedLayout> = {};
+    const overlap = (a: Box, b: Box, gap = 18) =>
+      Math.max(0, Math.min(a.x + a.w + gap, b.x + b.w) - Math.max(a.x - gap, b.x)) *
+      Math.max(0, Math.min(a.y + a.h + gap, b.y + b.h) - Math.max(a.y - gap, b.y));
 
-    const update = () => {
-      const photoEl = photoRef?.current;
-      if (!photoEl) {
-        animId = requestAnimationFrame(update);
-        return;
+    const update = (time: number) => {
+      animId = 0;
+      if (!visible || document.hidden) return;
+      const dt = Math.min(1 / 30, lastTime ? (time - lastTime) / 1000 : 1 / 60);
+      lastTime = time;
+      const measured = dirty || transitions.size > 0;
+      if (measured) {
+        const origin = container.getBoundingClientRect();
+        geometry = { photo: localRect(photo, origin), intro: localRect(intro, origin), copy: localRect(copy, origin), width: container.offsetWidth, photoR: photo.offsetWidth / 2 };
+        bubbles.forEach(b => {
+          const el = bubbleRefs.current[b.id];
+          if (el) sizes[b.id] = { w: el.offsetWidth, h: el.offsetHeight };
+        });
+        const clearance = `${Math.ceil(Math.max(...Object.values(sizes).map(size => size.h), 76))}px`;
+        const clearanceChanged = (intro as HTMLElement).style.getPropertyValue('--bubble-measured-height') !== clearance;
+        if (clearanceChanged) {
+          (intro as HTMLElement).style.setProperty('--bubble-measured-height', clearance);
+        }
+        dirty = clearanceChanged;
       }
-
-      const photoRect = photoEl.getBoundingClientRect();
+      const photoRect = geometry.photo;
       const photoCx = photoRect.left + photoRect.width / 2;
       const photoCy = photoRect.top + photoRect.height / 2;
-      const photoR = photoRect.width / 2;
-      const viewH = window.innerHeight;
-      const viewW = window.innerWidth;
-
-      const isDragging = dragRef.current.isDragging;
-      const activeId = dragRef.current.activeId;
-
-      const states = bubblePhysicsRef.current;
-      const bubbleIds = bubbles.map(b => b.id);
-
-      // 1. Physics update for non-dragged bubbles (slow descent back, persistent rotated angle with heavy friction)
-      bubbleIds.forEach(id => {
-        const s = states[id];
-        if (!s) return;
-
-        if (isDragging && activeId === id) {
-          // Dragged bubble is driven strictly by cursor in 2D space
-        } else {
-          // Slow descent return to nominal orbit:
-          // Pulling away return: 0.045 ease-out
-          // Pulling inward return: 0.030 ease-out (slightly slower than pulling away)
-          if (s.radialOffset > 0.05) {
-            s.radialOffset += (0 - s.radialOffset) * 0.045;
-          } else if (s.radialOffset < -0.05) {
-            s.radialOffset += (0 - s.radialOffset) * 0.030;
-          } else {
-            s.radialOffset = 0;
-          }
-
-          // Heavy friction damping so spin stops promptly with high resistance
-          s.velocity *= 0.55;
-          if (Math.abs(s.velocity) < 0.0001) s.velocity = 0;
-          s.angle += s.velocity;
-        }
-      });
-
-      // 2. Intelligent Obstacle Avoidance: slow-descent glide away from restricted text areas
-      const introEl = document.querySelector('.intro-copy') as HTMLElement | null;
-      if (introEl) {
-        const iRect = introEl.getBoundingClientRect();
-        // Generous safety clearance margin around the text block
-        const padX = 24;
-        const padY = 18;
-        const obsLeft = iRect.left - padX;
-        const obsRight = iRect.right + padX;
-        const obsTop = iRect.top - padY;
-        const obsBottom = iRect.bottom + padY;
-
-        const obsCx = (obsLeft + obsRight) / 2;
-        const obsCy = (obsTop + obsBottom) / 2;
-        const angleToText = Math.atan2(obsCy - photoCy, obsCx - photoCx);
-
-        bubbleIds.forEach(id => {
-          // While actively held by pointer, let the user place it freely
-          if (isDragging && activeId === id) return;
-
-          const s = states[id];
-          const el = bubbleRefs.current[id];
-          if (!s || !el) return;
-
-          const bw = el.offsetWidth || 230;
-          const bh = el.offsetHeight || 90;
-
-          // Calculate current bubble boundary box at its 1.5x orbit angle
-          const cosA = Math.cos(s.angle);
-          const sinA = Math.sin(s.angle);
-          const halfW = bw / 2;
-          const halfH = bh / 2;
-          const boundaryR = Math.sqrt((halfW * cosA) ** 2 + (halfH * sinA) ** 2);
-          const baseR = (photoR + GAP + boundaryR) * ORBIT_RADIUS_SCALE;
-          const totalR = baseR + s.radialOffset;
-          const bcx = photoCx + totalR * cosA;
-          const bcy = photoCy + totalR * sinA;
-          const bx = bcx - halfW;
-          const by = bcy - halfH;
-
-          // 2D AABB intersection check with text obstacle
-          const overlapX = Math.min(bx + bw, obsRight) - Math.max(bx, obsLeft);
-          const overlapY = Math.min(by + bh, obsBottom) - Math.max(by, obsTop);
-
-          if (overlapX > 0 && overlapY > 0) {
-            // Overlapping restricted area: smooth slow descent glide away (no springy velocity bounce)
-            const deltaA = unwrapDelta(angleToText, s.angle);
-            const pushDir = deltaA >= 0 ? -1 : 1;
-
-            // Decelerating ease-out rate that gently lands right outside the restricted border
-            const overlapRatio = Math.min(1, Math.max(0.18, (overlapX * overlapY) / 9000));
-            const glideStep = 0.015 * overlapRatio;
-
-            s.angle += pushDir * glideStep;
-            // Zero out momentum so motion is a pure calm glide without bouncy overshoot
-            s.velocity = 0;
-          }
-        });
-      }
-
-      // 3. Multi-body collision detection & smooth elastic cushion response
-      // Run 2 iterations to propagate gentle push forces through multiple adjacent bubbles
-      for (let iter = 0; iter < 2; iter++) {
-        for (let i = 0; i < bubbleIds.length; i++) {
-          for (let j = i + 1; j < bubbleIds.length; j++) {
-            const idA = bubbleIds[i];
-            const idB = bubbleIds[j];
-            const sA = states[idA];
-            const sB = states[idB];
-            if (!sA || !sB) continue;
-
-            // Angular separation between bubble A and bubble B
-            const diff = unwrapDelta(sA.angle, sB.angle);
-            const dist = Math.abs(diff);
-
-            if (dist < MIN_SEPARATION) {
-              const overlap = MIN_SEPARATION - dist;
-              const sign = diff >= 0 ? 1 : -1;
-
-              if (isDragging && activeId === idA) {
-                // Dragged A pushes B away with smooth displacement
-                sB.angle -= sign * overlap * 0.25;
-                sB.velocity = 0;
-              } else if (isDragging && activeId === idB) {
-                // Dragged B pushes A away with smooth displacement
-                sA.angle += sign * overlap * 0.25;
-                sA.velocity = 0;
-              } else {
-                // Both free: smooth soft parting with no bouncy velocity addition
-                sA.angle += sign * (overlap * 0.08);
-                sB.angle -= sign * (overlap * 0.08);
-                sA.velocity = 0;
-                sB.velocity = 0;
-              }
+      // Solve against the resting circle so hover cannot choose a different orbit.
+      const photoR = geometry.photoR;
+      const nextPlacementKey = `${dragRef.current.activeId}:${bubbles.map(b => {
+        const state = bubblePhysicsRef.current[b.id];
+        return `${state?.angle}:${state?.radialOffset}`;
+      }).join(',')}`;
+      const solve = measured || nextPlacementKey !== placementKey;
+      placementKey = nextPlacementKey;
+      const copyRect = geometry.copy;
+      const obstacle = { x: copyRect.x, y: copyRect.y, w: copyRect.width, h: copyRect.height };
+      const occupied: Box[] = [];
+      const nextLayouts: Record<string, BubbleComputedLayout> = {};
+      let changed = false;
+      let moving = false;
+      // Held bubbles reserve space first; all other placements use measured rectangles.
+      const ordered = [...bubbles].sort((a, b) => Number(b.id === dragRef.current.activeId) - Number(a.id === dragRef.current.activeId));
+      ordered.forEach((b, index) => {
+        const { w: bw, h: bh } = sizes[b.id] ?? { w: 200, h: 90 };
+        const s = bubblePhysicsRef.current[b.id] ??= { angle: BUBBLE_HOME_ANGLES[b.id] ?? index * 2.1, velocity: 0, radialOffset: 0 };
+        const held = dragRef.current.isDragging && dragRef.current.activeId === b.id;
+        const point = (angle: number, extra: number): Box => {
+          const c = Math.cos(angle), sn = Math.sin(angle);
+          const radius = (photoR + GAP + Math.hypot(bw / 2 * c, bh / 2 * sn)) * ORBIT_RADIUS_SCALE + extra;
+          return { x: photoCx + radius * c - bw / 2, y: photoCy + radius * sn - bh / 2, w: bw, h: bh };
+        };
+        let target = point(s.angle, held ? s.radialOffset : 0);
+        if (!held && (solve || !targets[b.id])) {
+          let best = Infinity;
+          // Search the full orbit and expanded rings, preferring the release angle.
+          // A nearest-valid target is animated below, never clamped onto the screen.
+          for (let ring = 0; ring < 7; ring++) {
+            for (let step = 0; step < 120; step++) {
+              const delta = step === 0 ? 0 : Math.ceil(step / 2) * Math.PI / 60 * (step % 2 ? 1 : -1);
+              const candidate = point(s.angle + delta, ring * 24);
+              candidate.x = Math.max(8, Math.min(geometry.width - bw - 8, candidate.x));
+              candidate.y = Math.max(geometry.intro.top + 14, Math.min(geometry.intro.bottom - bh - 14, candidate.y));
+              const right = geometry.width - 8;
+              const top = geometry.intro.top + 14;
+              const bottom = geometry.intro.bottom - 14;
+              const overflow = Math.max(0, 8 - candidate.x) + Math.max(0, candidate.x + bw - right) + Math.max(0, top - candidate.y) + Math.max(0, candidate.y + bh - bottom);
+              const nearestX = Math.max(candidate.x, Math.min(candidate.x + bw, photoCx));
+              const nearestY = Math.max(candidate.y, Math.min(candidate.y + bh, photoCy));
+              const portraitOverlap = Math.max(0, photoR + GAP - Math.hypot(nearestX - photoCx, nearestY - photoCy));
+              const collision = overlap(candidate, obstacle, 26) + occupied.reduce((sum, box) => sum + overlap(candidate, box, 24), 0);
+              const score = overflow * 100000 + portraitOverlap * 100000 + collision * 100 + Math.abs(delta) * 30 + ring * 18;
+              if (score < best) { best = score; target = candidate; }
             }
           }
         }
-      }
-
-      // 4. Compute position, nearest edge, and seamless arrow positioning
-      const nextLayouts: Record<string, BubbleComputedLayout> = {};
-      let changed = false;
-
-      bubbles.forEach(b => {
-        const el = bubbleRefs.current[b.id];
-        const bw = el ? el.offsetWidth : 230;
-        const bh = el ? el.offsetHeight : 90;
-
-        const s = states[b.id] || { angle: BUBBLE_HOME_ANGLES[b.id] ?? 0, velocity: 0, radialOffset: 0 };
-        const alpha = s.angle;
-
-        // Accurate ellipse boundary to guarantee uniform GAP around 360 degrees
-        const cosA = Math.cos(alpha);
-        const sinA = Math.sin(alpha);
-        const halfW = bw / 2;
-        const halfH = bh / 2;
-        const boundaryR = Math.sqrt((halfW * cosA) ** 2 + (halfH * sinA) ** 2);
-
-        // Position bubble center at 1.5x increased orbital radius in viewport coordinates
-        const baseR = (photoR + GAP + boundaryR) * ORBIT_RADIUS_SCALE;
-        const totalR = baseR + s.radialOffset;
-        const bcx = photoCx + totalR * cosA;
-        const bcy = photoCy + totalR * sinA;
-
-        let bx = bcx - halfW;
-        let by = bcy - halfH;
-
-        // Horizontally clamp within narrow mobile viewports when resting;
-        // Never clamp vertically so bubbles stay locked in their exact relative position to the photo during scroll
-        if (!isDragging) {
-          const pad = 8;
-          bx = Math.max(pad, Math.min(viewW - bw - pad, bx));
+        if (held || solve || !targets[b.id]) targets[b.id] = { ...target };
+        else target = { ...targets[b.id] };
+        occupied.push({ ...target });
+        if (!held && photo.matches(':hover')) {
+          const dx = target.x + bw / 2 - photoCx;
+          const dy = target.y + bh / 2 - photoCy;
+          const distance = Math.max(1, Math.hypot(dx, dy));
+          // Pure radial lift: preserve the resting direction and use the same easing.
+          target.x += dx / distance * 10;
+          target.y += dy / distance * 10;
         }
+        const pose = poses[b.id] ??= { x: target.x, y: target.y, vx: 0, vy: 0 };
+        if (held || reduced.matches) {
+          pose.x = target.x; pose.y = target.y; pose.vx = pose.vy = 0;
+        } else {
+          // Critically damped motion starts gently and settles without overshoot.
+          const omega = 7;
+          for (const axis of ['x', 'y'] as const) {
+            const velocity = axis === 'x' ? 'vx' : 'vy';
+            const delta = pose[axis] - target[axis];
+            const c = pose[velocity] + omega * delta;
+            const decay = Math.exp(-omega * dt);
+            pose[axis] = target[axis] + (delta + c * dt) * decay;
+            pose[velocity] = (pose[velocity] - omega * c * dt) * decay;
+          }
+        }
+        if (Math.hypot(pose.x - target.x, pose.y - target.y, pose.vx, pose.vy) > .08) moving = true;
+        const bx = pose.x, by = pose.y;
+        const alpha = Math.atan2(by + bh / 2 - photoCy, bx + bw / 2 - photoCx);
+        const cosA = Math.cos(alpha), sinA = Math.sin(alpha);
 
         // Determine nearest edge to photo based on bubble angle relative to portrait
         let arrowSide: 'right' | 'left' | 'top' | 'bottom';
@@ -401,8 +327,7 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
           const layout = nextLayouts[b.id];
           if (!el || !layout) return;
 
-          el.style.left = `${layout.x.toFixed(1)}px`;
-          el.style.top = `${layout.y.toFixed(1)}px`;
+          el.style.transform = `translate3d(${layout.x.toFixed(1)}px,${layout.y.toFixed(1)}px,0)`;
           el.style.opacity = '1';
           el.style.pointerEvents = 'auto';
 
@@ -430,11 +355,22 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
         });
       }
 
-      animId = requestAnimationFrame(update);
+      if (dirty || moving || transitions.size || dragRef.current.isDragging) wake();
+      else lastTime = 0;
     };
 
-    animId = requestAnimationFrame(update);
-    return () => cancelAnimationFrame(animId);
+    return () => {
+      cancelAnimationFrame(animId); resize.disconnect(); intersection.disconnect();
+      document.removeEventListener('visibilitychange', invalidate);
+      reduced.removeEventListener('change', invalidate);
+      intro.removeEventListener('transitionrun', transition);
+      intro.removeEventListener('transitionend', transition);
+      intro.removeEventListener('transitioncancel', transition);
+      photo.removeEventListener('pointerenter', wake);
+      photo.removeEventListener('pointerleave', wake);
+      (intro as HTMLElement).style.removeProperty('--bubble-measured-height');
+      wakeRef.current = () => {};
+    };
   }, [bubbles, photoRef]);
 
   // Pointer Down: Start Drag / Direct 2D Cursor Following
@@ -471,10 +407,14 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
     };
 
     if (bubbleState) {
+      const boundary = Math.hypot(bubbleEl.offsetWidth / 2 * Math.cos(pointerAngle), bubbleEl.offsetHeight / 2 * Math.sin(pointerAngle));
+      bubbleState.angle = pointerAngle;
+      bubbleState.radialOffset = Math.hypot(bubbleCx - photoCx, bubbleCy - photoCy) - (photoRect.width / 2 + GAP + boundary) * ORBIT_RADIUS_SCALE;
       bubbleState.velocity = 0;
     }
 
     setDraggingId(id);
+    wakeRef.current();
 
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
@@ -534,6 +474,7 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
       state.velocity = dAngle * 0.05; // Gentle rotational velocity tracking with high friction
     }
 
+    wakeRef.current();
     dragRef.current.lastAngle = currentAngle;
     dragRef.current.lastTime = performance.now();
   }, [photoRef]);
@@ -552,6 +493,7 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
     dragRef.current.isDragging = false;
     dragRef.current.activeId = null;
     setDraggingId(null);
+    wakeRef.current();
 
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
@@ -590,7 +532,7 @@ export function FloatingBubble({ bubbles = DEFAULT_BUBBLES, photoRef }: Floating
   }, []);
 
   return (
-    <div className={`multi-bubbles-container ${isResizing ? 'is-window-resizing' : ''}`}>
+    <div ref={containerRef} className="multi-bubbles-container">
       {bubbles.map((item, i) => {
         const hovered = hoveredId === item.id;
         const isThisDragging = draggingId === item.id;

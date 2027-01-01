@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-const nativeControls = 'dialog[open], input, textarea, select, [contenteditable]:not([contenteditable=false]), video[controls], audio[controls], iframe, :disabled, [aria-disabled=true]';
+const nativeControls = 'dialog[open], input:not(.demo-timeline), textarea, select, [contenteditable]:not([contenteditable=false]), video[controls], audio[controls], iframe, :disabled, [aria-disabled=true]';
 const draggable = '[data-draggable=true], [role=slider], .floating-3d-bubble, .floating-project, .lg-canvas, [data-toy-held=true]';
 const actions = 'button, a[href], summary, [role=button], [role=tab], .interactive-hover, .portrait-photo-frame, .contact-card, .lg-comment, [data-interactive], .showcase-third-cell, .clinic-route-interactive li';
 
@@ -13,6 +13,7 @@ export function CustomCursor() {
     const ring = layer.querySelector<HTMLElement>('.custom-cursor-ring')!;
     const mouse = matchMedia('(hover: hover) and (pointer: fine) and (forced-colors: none)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let keyboardActive = false;
     let target: Element | null = null;
     let room: HTMLElement | null = null;
     let x = 0, y = 0, ringX = 0, ringY = 0;
@@ -63,6 +64,9 @@ export function CustomCursor() {
         if (!layer.hidden || frame) reset();
         return;
       }
+      // Scrolling after Tab can move a new pointer target under a stationary mouse.
+      if (keyboardActive && event.type !== 'pointermove' && event.type !== 'pointerdown') return;
+      keyboardActive = false;
       const next = event.target;
       if (!(next instanceof Element)) return;
       if (next !== target || event.type === 'pointerover') {
@@ -92,7 +96,10 @@ export function CustomCursor() {
     }
 
     function keyboard(event: KeyboardEvent) {
-      if (event.key === 'Tab' || event.key === 'Escape') reset();
+      if (event.key === 'Tab' || event.key === 'Escape') {
+        keyboardActive = true;
+        reset();
+      }
     }
     const controller = new AbortController();
     const options = { passive: true, capture: true, signal: controller.signal };

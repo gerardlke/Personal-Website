@@ -100,7 +100,7 @@ test('matte cards reveal an inset video bay and preserve project access', async 
     expect(await bays.count()).toBeGreaterThan(0);
     expect(await bays.evaluateAll(nodes => nodes.every(node => {
       const style = getComputedStyle(node);
-      return parseFloat(style.height) >= parseFloat(style.width) * 9 / 16;
+      return Math.abs(parseFloat(style.height) - parseFloat(style.width) * 9 / 16) < 0.2;
     }))).toBe(true);
     const card = page.locator('#project-card-onion');
     await page.mouse.move(0, 0);

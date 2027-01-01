@@ -133,11 +133,31 @@ On spacious desktop windows, the heading and tagline grow with width and availab
 
 ### Adding a project demo
 
-1. Put the video file in `public/assets/projects/`, for example `onion-demo.mp4`.
-2. In that project's entry in `src/content.ts`, add `videoUrl: 'assets/projects/onion-demo.mp4'`. Direct HTTPS video-file URLs also work; video-page links do not.
-3. Keep `image` and `imageAlt` for detail views. The card preview and shared project reader both use `videoUrl`; the card itself uses no poster or screenshot fallback.
+1. Keep the original exports in `source-assets/project-videos/` and back them up separately. This directory is ignored by Git. Save only the 1920×1080 H.264 web encodes in [full](src/assets/project-videos/full/). Use the exact lowercase filenames below. Leave unfinished projects out.
+2. Optionally add matching 640×360 muted MP4s to [preview](src/assets/project-videos/preview/). Keep the same timing. A smaller encode usually transfers fewer bytes and decodes fewer pixels on hover. It costs extra storage and a separate download for visitors who open both versions. Without it the river reuses the full file.
+3. Refresh development or rebuild for production. Vite detects these files automatically. Keep editing masters elsewhere and publish only intended clips. An existing project videoUrl overrides the full file. Leave image and imageAlt for detail views.
 
-Previews play muted on hover or keyboard focus and pause when left or hidden. Reduced motion leaves previews paused. Full videos use native controls in the shared reader. Supply captioned recordings where speech carries information.
+| Project | Filename in both folders |
+| --- | --- |
+| Project Onion | onion.mp4 |
+| Project Veasna | veasna.mp4 |
+| Multimodal RAG | rag.mp4 |
+| GeekedIn | geekedin.mp4 |
+| High-Lie-ter | highlieter.mp4 |
+| SAME | same.mp4 |
+
+The five recordings supplied on 2026-12-31 cover all projects except GeekedIn. To prepare a new 1080p, 30 fps master with FFmpeg installed, run these from the repository root, replacing the name in each path. Both outputs come from the master. The preview omits audio. Include visible captions where speech carries information.
+
+```powershell
+ffmpeg -n -i source-assets/project-videos/geekedin.mp4 -vf "scale=1920:1080:out_range=tv" -c:v libx264 -preset fast -crf 20 -g 60 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart src/assets/project-videos/full/geekedin.mp4
+ffmpeg -n -i source-assets/project-videos/geekedin.mp4 -vf "scale=640:360:flags=lanczos:out_range=tv" -an -c:v libx264 -preset fast -crf 22 -g 60 -pix_fmt yuv420p -movflags +faststart src/assets/project-videos/preview/geekedin.mp4
+```
+
+For the December 2026 exports, Onion uses `-crf 23 -maxrate 6M -bufsize 12M` in place of `-crf 20` to control its higher bitrate. All five pairs match the source frame counts. Their combined size is 67.3 MB (58.2 MB full and 9.1 MB previews). Commit the full, preview and posters folders together. Temporary encodes and local verification tools are disposable once the web copies are verified. Keep local masters and generated `dist/` out of Git. Replacing a video adds another revision to Git history.
+
+River previews loop muted on hover or keyboard focus and resume per project. The reader autoplays at first visibility, using muted playback if the browser blocks sound. Click the video to pause or resume, or use Tab and Space. A deliberate pause survives scrolling. Reduced motion keeps autoplay off. The timeline appears on hover or keyboard focus and stays visible on touch.
+
+The stills in `src/assets/project-videos/posters/` come from the supplied preview recordings at 0.5 seconds. Refresh the matching JPEG when replacing a recording. For the sixth clip, run `ffmpeg -n -ss 0.5 -i src/assets/project-videos/preview/geekedin.mp4 -frames:v 1 -q:v 4 src/assets/project-videos/posters/geekedin.jpg` after encoding.
 
 The historical generated bark texture is preserved outside the build at `source-assets/projects/driftwood-bark.webp` (201 KB); its original PNG and full built-in imagegen prompt/checksums are retained in `driftwood-bark-source.png` and `driftwood-bark.provenance.json` alongside it. This is decorative material, not a personal photograph. See [floating-log refinement](docs/floating-log-refinement.md) for implementation choices and verification limits.
 
@@ -168,6 +188,6 @@ In `src/content.ts`, edit `summary` and the compact `shortSummary` for each proj
 
 ## Project river previews
 
-Hover or keyboard-focus a card to reveal its demo bay; click/tap or press Enter to open the full project. No recordings are currently supplied: set a real project's `videoUrl` in `src/content.ts` using the existing asset-path convention. Preview cards no longer substitute project images for videos; the Sandbox section demonstrates the interface. Keep repository screenshots and their captions out of standalone overviews.
+Hover or keyboard-focus a card to reveal its demo bay; click/tap or press Enter to open the full project. See [Adding a project demo](#adding-a-project-demo) for filenames. Preview cards no longer substitute project images for videos; the Sandbox section demonstrates the interface. Keep repository screenshots and their captions out of standalone overviews.
 
 On restricted Windows environments, Vite's default bundled config loader may fail while traversing parent directories. The scoped alternative used during this redesign was `node node_modules/vite/bin/vite.js build --configLoader runner` (after TypeScript checking), and the same `--configLoader runner` option works for the development server. This does not change hosting output or repository commands.

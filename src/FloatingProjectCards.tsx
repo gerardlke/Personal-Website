@@ -446,8 +446,7 @@ export function FloatingProjectCards({
     const rowHeight = narrow ? availH * .233 : Math.min(laneWidth * .74, availH * .381);
     const compact = clamp((.66 - rowHeight / laneWidth) / .20, 0, 1);
     const height = Math.min(rowHeight * (1 + .25 * compact), availH * (narrow ? .28 : .45));
-    // The title rail leaves 85% for a full-width 16:9 video. Reserve a
-    // pixel for fractional layout and rounding after category scaling.
+    // Keep the lane width cap. The actual hull follows the 85% video panel below.
     const width = Math.min(laneWidth * (1 - .15 * compact), (height - 1) * 16 / (9 * .85));
 
     if (item.kind === 'draft') {
@@ -457,7 +456,7 @@ export function FloatingProjectCards({
     }
     const scale = cardScale(index);
     const bodyWidth = width * scale;
-    const bodyHeight = height * scale;
+    const bodyHeight = bodyWidth * .85 * 9 / 16;
     return { width: bodyWidth, height: bodyHeight, margin: top + bodyHeight / 2 + 14, travel: Math.max(1, h - top - bodyHeight - 44) };
   }
 

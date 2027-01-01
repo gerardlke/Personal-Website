@@ -33,3 +33,6 @@ Desktop.ini
 *.local.code-workspace
 __pycache__/
 *.pyc
+
+# Local project recording masters (publish only web encodes)
+/source-assets/project-videos/

@@ -52,7 +52,7 @@ The monitor uses [Projects](#3-projects), the board uses the first three [Leader
 
 ## 3. Projects
 
-**Image and video folder** · [`public/assets/projects/`](../public/assets/projects). Use a new filename for replacement media. The last column lists `image`, `imageAlt` and `imageFocus` in order. A screenshot does not play as a demo or appear in the standalone overview.
+**Image folder** · [`public/assets/projects/`](../public/assets/projects). Use a new filename for replacement media. The last column lists `image`, `imageAlt` and `imageFocus` in order. A screenshot does not play as a demo or appear in the standalone overview.
 
 **All project rows below are in [src/content.ts](../src/content.ts).** The three lines in the second column are name, category and date. The next three are `summary`, `shortSummary` and skills. The reader and monitor use `summary` under the title. The separate `#desk/projects` dialog uses `description`. Use `<angle brackets>` for emphasis only in the two summaries.
 
@@ -66,7 +66,7 @@ The monitor uses [Projects](#3-projects), the board uses the first three [Leader
 | SAME | [162–164](../src/content.ts#L162-L164) | [165–167](../src/content.ts#L165-L167) | [168](../src/content.ts#L168) | [169–171](../src/content.ts#L169-L171) | [172](../src/content.ts#L172) | [173–175](../src/content.ts#L173-L175) |
 
 - **Section heading and subtitle** · [App.tsx 166–167](../src/App.tsx#L166-L167). Short workflow labels are in [ProjectsDeck.tsx 143–148](../src/ProjectsDeck.tsx#L143-L148) in the same project order.
-- **Videos** · Add `videoUrl: 'assets/projects/filename.mp4',` directly after the chosen workflow line. Leave it out until a [real recording](../README.md#adding-a-project-demo) is available.
+- **Videos** · Use [full](../src/assets/project-videos/full/) and optional [preview](../src/assets/project-videos/preview/) MP4 files with [these filenames](../README.md#adding-a-project-demo). No content edits are needed.
 - **Other visuals** · The fallback dialog uses custom Onion and Veasna artwork at [Experiences.tsx 12–13](../src/Experiences.tsx#L12-L13). Onion’s interactive diagram labels live in [ArchitectureGraph.tsx 23–29](../src/ArchitectureGraph.tsx#L23-L29). The [project evidence](project-showcase-notes.txt) documents the source material.
 - **Local demo text** · [src/ProjectSandboxes.tsx](../src/ProjectSandboxes.tsx) · Onion [ProjectSandboxes.tsx 6–35](../src/ProjectSandboxes.tsx#L6-L35), Veasna [ProjectSandboxes.tsx 36–55](../src/ProjectSandboxes.tsx#L36-L55), RAG [ProjectSandboxes.tsx 56–63](../src/ProjectSandboxes.tsx#L56-L63), GeekedIn [ProjectSandboxes.tsx 64–69](../src/ProjectSandboxes.tsx#L64-L69), High-Lie-ter [ProjectSandboxes.tsx 70–73](../src/ProjectSandboxes.tsx#L70-L73) and SAME [ProjectSandboxes.tsx 74–78](../src/ProjectSandboxes.tsx#L74-L78). Keep sample data identifiable.
 - **Agent P** · This draft has no image or description slot. Name and type at [FloatingProjectCards.tsx 73](../src/FloatingProjectCards.tsx#L73) and [FloatingProjectCards.tsx 117](../src/FloatingProjectCards.tsx#L117), visible label at [FloatingProjectCards.tsx 1592](../src/FloatingProjectCards.tsx#L1592), accessible wording at [FloatingProjectCards.tsx 1511](../src/FloatingProjectCards.tsx#L1511) and [FloatingProjectCards.tsx 1562](../src/FloatingProjectCards.tsx#L1562).

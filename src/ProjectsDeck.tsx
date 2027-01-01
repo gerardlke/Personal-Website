@@ -18,7 +18,6 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Film,
   Lock,
   Maximize2,
   Minus,
@@ -26,10 +25,9 @@ import {
 } from 'lucide-react';
 import { plainSummary, projects, type Project } from './content';
 
-import { projectVideoSource } from './ProjectCardMedia';
+import { ProjectDemo } from './ProjectCardMedia';
 import { drainSand } from './drainSand';
 import { RiverCardContent } from './RiverCardContent';
-import { asset } from './assets';
 import {
   FloatingProjectCards,
   projectTone,
@@ -286,7 +284,7 @@ function ProjectWindow({
     if (now < swipeLockUntil.current) return;
     if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.15 || Math.abs(event.deltaX) < 3) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest('.arch-graph-canvas')) return;
+    if (target?.closest('.arch-graph-canvas, .demo-controls')) return;
 
     wheelAccum.current += event.deltaX;
     clearTimeout(wheelResetTimer.current);
@@ -301,9 +299,10 @@ function ProjectWindow({
   };
 
   const handleTouchStart = (event: ReactTouchEvent<HTMLDivElement>) => {
+    touchStart.current = null;
     if (event.touches.length < 1) return;
     const target = event.target as HTMLElement | null;
-    if (target?.closest('.arch-graph-canvas')) return;
+    if (target?.closest('.arch-graph-canvas, .demo-controls')) return;
     touchStart.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
   };
 
@@ -335,29 +334,6 @@ function ProjectWindow({
   const repoDisplay = project.repository.replace('https://github.com/', 'github.com / ');
   const stagger = (n: number) => ({ '--stagger': n } as CSSProperties);
   const hasArchitecture = project.id === 'onion';
-
-  const video = project.videoUrl ? (
-              <div className="showcase-video-stage">
-                <video
-                  className="project-demo-video"
-                  width={1920} height={1080}
-                  src={projectVideoSource(project.videoUrl)}
-                  poster={project.image ? asset(project.image) : undefined}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  aria-label={`${project.name} demo video`}
-                />
-              </div>
-            ) : (
-              <div className="project-video-empty">
-                <Film size={40} strokeWidth={1.25} aria-hidden="true" />
-                <p>No video has been added for {project.name} yet.</p>
-                <button type="button" className="showcase-cta-primary" onClick={visitSandbox}>
-                  Try the sandbox <ArrowRight size={16} />
-                </button>
-              </div>
-            );
 
   return (
     <div
@@ -494,7 +470,7 @@ function ProjectWindow({
                 </header>
                 {!preview && <>
                 <section className="case-video" aria-label="Demo video">
-                  {video}
+                  <ProjectDemo key={project.id} project={project} visitSandbox={visitSandbox} />
                 </section>
                 {/* 3. Expandable 3-column "How it works" with workflow graphics */}
                 <section className="showcase-thirds-section" aria-label="How it works">

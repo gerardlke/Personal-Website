@@ -63,8 +63,8 @@ export interface Project {
   image?: string;
   imageAlt?: string;
   imageFocus?: ProjectImageFocus;
-  // Local path under public/ (e.g. assets/projects/onion-demo.mp4) or an HTTPS video file.
-  // Enables the card preview and full video playback in the shared reader.
+  // Optional full video override under public/ or an HTTPS file.
+  // Default files live in src/assets/project-videos/{full,preview}/<id>.mp4.
   videoUrl?: string;
   sandboxUrl?: string;
 }

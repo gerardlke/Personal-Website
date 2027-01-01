@@ -204,7 +204,7 @@ test('every card opens a matching full-screen surface and restores keyboard focu
   }
 });
 
-test('continuous showcase, local sandboxes and honest video state work with reduced motion', async ({ page }) => {
+test('continuous showcase and local sandboxes work with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await loadCollection(page);
   const section = page.locator('#projects');
@@ -218,8 +218,6 @@ test('continuous showcase, local sandboxes and honest video state work with redu
   await front.getByRole('button', { name: 'PCA', exact: true }).click();
   await expect(front.locator('.sandbox-result h4')).toHaveText('PCA');
   await expect(front.getByRole('region', { name: 'Demo video' })).toBeVisible();
-  await expect(front).toContainText('No video has been added');
-  await expect(front.locator('video')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await section.getByRole('button', { name: 'Open Project Veasna', exact: true }).click();
   await expect(front.locator('.local-sandbox')).toHaveCount(0);
@@ -333,7 +331,9 @@ test('metadata, objects and preview exit remain independent of opening projects'
   await card.locator('button').dispatchEvent('pointerover', { pointerType: 'mouse' });
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   await expect(card).toHaveAttribute('data-focused', 'false');
-  const duck = section.getByRole('button', { name: 'Nudge Duck', exact: true });
+  // A second duck can surface while the first one has keyboard focus.
+  const duck = section.locator('#project-card-duck');
+  await expect(duck).toHaveAccessibleName('Nudge Duck');
   await duck.focus();
   await page.keyboard.press('Enter');
   await page.keyboard.press('ArrowRight');
@@ -653,4 +653,124 @@ test('idle ducks nap without swimming and wake slowly on pickup', async ({ page 
   await expect(bubble).toHaveText(/^quack\.?$/);
   await expect(duck).toHaveAttribute('data-sleeping', 'false');
   await button.dispatchEvent('pointercancel', { pointerId: 1 });
+});
+
+test('supplied demos resume on the river and support seeking in the reader', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await loadCollection(page);
+  const cards = page.locator('#projects [data-copy="0"] button:has(video)');
+  test.skip(!(await cards.count()), 'Requires a project recording');
+  const veasna = page.locator('#project-card-veasna:has(video)');
+  const card = await veasna.count() ? veasna : cards.first();
+  const preview = card.locator('video');
+  await expect(preview).toHaveJSProperty('controls', false);
+  if (!isMobile) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const enter = () => card.dispatchEvent('pointerover', { pointerType: 'mouse' });
+    const position = () => preview.evaluate((el: HTMLVideoElement) => el.currentTime);
+    await enter();
+    await expect.poll(position).toBeGreaterThan(0.5);
+    await card.dispatchEvent('pointerout', { pointerType: 'mouse' });
+    await expect(preview).toHaveJSProperty('paused', true);
+    const stopped = await position();
+    await enter();
+    await expect(preview).toHaveJSProperty('paused', false);
+    expect(await position()).toBeGreaterThanOrEqual(stopped - 0.05);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(preview).toHaveJSProperty('paused', true);
+  }
+  await card.click();
+  const reader = page.getByRole('dialog');
+  const video = reader.locator('.project-demo-video');
+  const controls = reader.locator('.demo-controls');
+  await video.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  if (!isMobile) {
+    await page.mouse.move(0, 0);
+    await expect(controls).toHaveCSS('opacity', '0');
+    await reader.locator('.demo-toggle').hover();
+  }
+  await expect(controls).toHaveCSS('opacity', '0.5');
+  await expect(video).toHaveJSProperty('paused', true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const scroll = reader.locator('.project-window-content');
+  await scroll.evaluate(el => el.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(video).toHaveJSProperty('paused', true);
+  await video.evaluate(el => {
+    const scroller = el.closest('.project-window-content')!;
+    scroller.scrollTop += el.getBoundingClientRect().top - scroller.getBoundingClientRect().bottom + 3;
+  });
+  await expect(video).toHaveJSProperty('paused', false);
+  await video.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await reader.getByRole('button', { name: 'Pause demo' }).click();
+  await expect(reader.locator('.demo-toggle svg')).toHaveCSS('opacity', '0.7');
+  await reader.getByRole('button', { name: 'Play demo' }).click();
+  await expect(video).toHaveJSProperty('paused', false);
+  await reader.getByRole('button', { name: 'Pause demo' }).click();
+  await expect(video).toHaveJSProperty('paused', true);
+  const slider = reader.getByRole('slider', { name: 'Seek demo' });
+  if (!isMobile) {
+    await slider.hover();
+    await expect(page.locator('.custom-cursor-layer')).toHaveAttribute('data-showcase', 'true');
+    await expect(slider).toHaveCSS('cursor', 'none');
+  }
+  // Short clips on a narrow screen can advance less than one CSS pixel per frame.
+  const shifts = await slider.evaluate((input: HTMLInputElement) => {
+    const fill = input.parentElement!.querySelector('.demo-fill')!;
+    const width = fill.getBoundingClientRect().width;
+    return [0, 0.25, 0.5, 0.75].map(offset => {
+      input.valueAsNumber = Number(input.max) * (0.5 + offset / width);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      return fill.getBoundingClientRect().right;
+    });
+  });
+  shifts.forEach((x, i) => expect(x - shifts[0]).toBeCloseTo(i / 4, 1));
+  await slider.press('Home');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('0.1');
+  await expect(video).toHaveJSProperty('currentTime', 0.1);
+  await scroll.evaluate(el => el.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect(video).not.toBeInViewport();
+  await video.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(video).toBeInViewport();
+  await expect(video).toHaveJSProperty('paused', true);
+});
+
+test('project recordings load at their intended sizes and missing demos retain the sandbox', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Asset verification runs once in desktop Chrome');
+  test.setTimeout(90000);
+  const { existsSync } = await import('node:fs');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await loadCollection(page);
+  const reader = page.getByRole('dialog');
+  for (const id of ['onion', 'veasna', 'rag', 'geekedin', 'highlieter', 'same']) {
+    const card = page.locator('#project-card-' + id);
+    const full = existsSync('src/assets/project-videos/full/' + id + '.mp4');
+    const small = existsSync('src/assets/project-videos/preview/' + id + '.mp4');
+    const preview = card.locator('video');
+    if (small || full) {
+      await preview.evaluate((el: HTMLVideoElement) => { el.preload = 'metadata'; el.load(); });
+      await expect(preview).toHaveJSProperty('videoWidth', small ? 640 : 1920);
+      await expect(preview).toHaveJSProperty('muted', true);
+    } else {
+      await expect(card.locator('.river-video-empty')).toBeAttached();
+    }
+    await card.click();
+    const stage = reader.locator('.case-video');
+    if (full) {
+      const video = stage.locator('video');
+      await expect(stage.getByRole('button', { name: 'Play demo' })).toBeAttached();
+      await expect(stage.getByRole('slider', { name: 'Seek demo' })).toBeEnabled();
+      await expect(video).toHaveJSProperty('videoWidth', 1920);
+      await expect(video).toHaveJSProperty('videoHeight', 1080);
+      if (small) {
+        const duration = await preview.evaluate((el: HTMLVideoElement) => el.duration);
+        expect(await video.evaluate((el: HTMLVideoElement) => el.duration)).toBeCloseTo(duration, 1);
+      }
+    } else {
+      await expect(stage).toContainText('No video has been added');
+      await expect(stage.getByRole('button', { name: 'Try the sandbox' })).toBeVisible();
+    }
+    await page.keyboard.press('Escape');
+    await expect(reader).toHaveCount(0);
+  }
 });

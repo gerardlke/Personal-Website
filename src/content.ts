@@ -176,26 +176,26 @@ export const projects: Project[] = [
   },
 ];
 
-export type WorkPhoto = { folder: string; placeholder: string };
+export type WorkPhoto = { folder: string; placeholderId?: string };
 export const experience: {
   title: string; place: string; date: string; text: string; note: string[]; photo: WorkPhoto; tag?: string;
 }[] = [
   { tag: 'National Service', title: 'Junior Developer', place: 'SAF Computer Vision Unit', date: 'May 2023 – May 2024',
     text: 'Began programming as a junior developer with the SAF Computer Vision Unit.',
     note: ['First time', 'touching code!'],
-    photo: { folder: '01-scvu-junior', placeholder: 'assets/gerard.jpg' } },
+    photo: { folder: '01-scvu-junior' } },
   { title: 'Senior Developer', place: 'SAF Computer Vision Unit', date: 'May 2024 – Jan 2025',
     text: 'Led a project team, developed computer vision models and deployed inference services with Docker. Built APIs with FastAPI and PostgreSQL and trained colleagues in Python and machine learning.',
     note: ['First time leading', 'a project team!!'],
-    photo: { folder: '02-scvu-senior', placeholder: 'assets/images/leadership/display/IMG_1240.jpg' } },
+    photo: { folder: '02-scvu-senior', placeholderId: 'leadership-ns-brainhack' } },
   { tag: "I'm free", title: 'Sensors Department Intern', place: 'DSO National Laboratories', date: 'Feb – Jul 2025',
     text: 'Curated satellite imagery and built preprocessing pipelines for data from multiple sensors. Pretrained and fine-tuned Vision Transformers.',
     note: ['Made so many intern', 'friends and memories...'],
-    photo: { folder: '03-dso', placeholder: 'assets/images/leadership/display/studio session dnd-294.jpg' } },
+    photo: { folder: '03-dso' } },
   { tag: 'University', title: 'Application Developer Intern', place: 'Accenture', date: 'May – Jul 2026',
     text: 'Supported AWS infrastructure and application deployments. Reduced Lambda execution latency by 50% by implementing Cognito token caching in Python.',
     note: ['First time working', 'on infrastructure!!'],
-    photo: { folder: '04-accenture', placeholder: 'assets/images/leadership/display/649715404.jpg' } },
+    photo: { folder: '04-accenture' } },
 ];
 
 export const skillGroups = [

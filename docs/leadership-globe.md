@@ -1,12 +1,22 @@
 # Leadership Globe: editing and implementation
 
-## Photo inspection (2026-12-21)
+## Photo loading and verification (2027-01-01)
 
-After fitting the print to the available space, scale it from 90% at 320px to 72.25% at 1440px and wider. On wider layouts place 35% of the remaining vertical space above it. Measure the path labels at their full selected scale (1.1) and reserve another 18px for clearance. Below 600px the trail, print and globe share a center line with 10px label clearance. The comment sits below that row. Keep the comment to the right over the globe whenever both fit. Otherwise center the stack in the remaining space. Keep the count under the heart. The print doubles as the accessible close button, with Escape and focus restoration intact.
+The accessible list can receive a selection before the lazy scene loads. Keep the latest selection until the controller is ready and clear it on close. The mobile missing-image check exposed a selected button without a story. The regression in `tests/leadership-globe.spec.ts` holds the scene request until after keyboard selection.
+
+An isolated production build verified all 12 distinct JPEGs against their source files. The first targeted Chrome run passed 12 cases with one mobile failure and one intentional skip. After the startup fix, the build and all four desktop and emulated mobile keyboard and fallback checks passed. This was a focused check, not a whole-site run.
+
+## Photo inspection (2026-12-31)
+
+The comment width follows the same 320px to 1440px smoothstep as the print, growing from 208px to 364px. In `LeadershipGlobe.css`, the comment uses its animated container width to scale a 10px to 13px base size. Its text, portrait, padding and like control use em units so they resize together. Keep these endpoints in sync with `photoLayout`.
+
+Pinned photos and paper margins use a 1.25 multiplier in globe units before projection onto the sphere. The face and pin follow the curved surface. Two Catholic High offsets leave room for a safe landing under the portrait. Keep the landing obstacle bounds in sync with the paper.
+
+Inspection uses a separate 8% increase after fitting, from 97.2% of available print width at 320px to 78.03% at 1440px and wider. On wider layouts place 35% of the remaining vertical space above it. Measure the path labels at their full selected scale (1.1) and reserve another 18px for clearance. Below 600px the trail, print and globe share a center line with 10px label clearance. The comment sits below that row. Keep the comment to the right over the globe whenever both fit. Otherwise center the stack in the remaining space. Keep the count under the heart. The print doubles as the accessible close button, with Escape and focus restoration intact.
 
 `src/cardTilt.ts` defines the same 10° limit and exponential easing for the river and print. The stationary hit area feeds mouse offsets to the existing scene loop. Tilt reprojects the ink and does not by itself invalidate the shadow map. Touch and reduced motion keep the paper still.
 
-In `src/leadershipGlobeContent.ts`, each photo's `title` supplies both the marker caption and comment heading. Keep it short. `description` is the comment text. Add `takenOn` as a confirmed local calendar date in `YYYY-MM-DD` format. Missing dates display the visitor's current date as a placeholder. This does not establish a capture date. Keep the stable photo ID when editing. The heart toggles a single device-local reaction per photo using `leadership-like:<id>`. The count starts at zero. No server or public audience total is involved.
+In `src/leadershipGlobeContent.ts`, each photo's `title` supplies both the marker caption and comment heading. Keep it short. `description` is the comment text. Add `takenOn` as a confirmed local calendar date in `YYYY-MM-DD` format. Blank or invalid dates are hidden. Dates have no hover tooltip and retain their calendar day across time zones. Keep the stable photo ID when editing. The heart toggles a single device-local reaction per photo using `leadership-like:<id>`. The count starts at zero. No server or public audience total is involved.
 
 The plane still gives exploration instructions. The earlier plane-attached description and historical hanging sign are superseded. `leadershipGlobeScene.ts` signals the open phase after pin release and flattening. It projects the lower paper margin onto the page, including during return. `PhotoLettering.tsx` draws a custom single-line alphabet modeled on the supplied writing sample. The individual paths share one timeline and reverse from their current progress. Reduced motion skips the drawing. `LeadershipGlobe.tsx` mounts the comment and caption together and retains the image fallback. Layout uses the existing scene clock and cached bounds, removing the separate bubble positioning loop.
 
@@ -84,14 +94,14 @@ Edit `src/leadershipGlobeContent.ts`:
 
 - `leadershipContinents` defines Temasek Hall, National Service, Eunoia JC and Catholic High. Stable IDs match `journeyContinents` in the scene.
 - `leadershipPhotos` owns ID, factual groupId, title, description, image/alt, aspectRatio (width / height), optional takenOn and optional placementId.
-- placementId overrides visual staging only. Three supplied photographs retain factual groupId `to-sort` and placementId `temasek`; their associations/descriptions still need confirmation. Never infer biography from this placement.
-- Paths are relative to public/; `assets.ts` supplies the hosting prefix. Missing images create explicit empty prints; failures retain description access. Keep originals and provenance in `source-assets/images/leadership/` and display copies in `public/assets/images/leadership/display/`.
+- placementId overrides visual staging only. The 12 active photos use groupId directly. Their first-person descriptions and dates live alongside the filenames. The three retired photos and their display copies are archived under `source-assets/images/leadership/`.
+- Use filenames from `src/assets/leadership/`. The Vite imports in `src/leadershipPhotos.ts` resolve the same URL for the globe texture, accessible list, room and selected experience placeholders. Missing files produce empty prints. Rebuild before previewing production.
 - Former boardSettings, x/y coordinates, print widths, group notes, tones and rotation metadata have been removed. All photos now align with geographic north.
 
 ```ts
 { id: 'match-day', groupId: 'temasek', title: 'A day on the field',
   description: 'Replace with the verified story of this photograph.',
-  image: 'assets/images/leadership/display/my-photo.jpg', alt: 'Describe the photograph.',
+  image: 'my-photo.jpg', alt: 'Describe the photograph.',
   aspectRatio: 3 / 2 }
 ```
 
@@ -147,7 +157,7 @@ Every photo stays in the tab order. Its list becomes visible on keyboard focus a
 
 ## Historical verification and limits (through 2026-12-08)
 
-Earlier plane lifecycle evidence established four populated canvases after live replacement and restoration without a globe remount. Screenshot fixtures under ignored `.impeccable/review/` are temporary inspection evidence, not golden baselines. The existing design sidecar drift remains outside scope. Photo associations, missing photographs and final descriptions still require supplied facts. Whole-site regressions, physical-device/GPU performance and text zoom are not established by scoped browser checks.
+Earlier plane lifecycle evidence established four populated canvases after live replacement and restoration without a globe remount. Screenshot fixtures under ignored `.impeccable/review/` are temporary inspection evidence, not golden baselines. The existing design sidecar drift remains outside scope. Whole-site regressions, physical-device/GPU performance and text zoom are not established by scoped browser checks.
 
 2026-12-08 refinement evidence: production build passed with the existing large Three.js chunk warning. The 30-entry targeted desktop/mobile run passed 25 and skipped three platform-specific duplicates. Two newly added section-motion cases captured data-rotation synchronously after a key before the render frame; they failed on stale expected yaw, while the globe retained the correct new yaw. After an explicit next-frame assertion, both cases passed in a separate desktop/mobile check: all 27 applicable cases passed across these runs. The first attempted run was interrupted after repeated setup failures: a new reveal assertion exposed lazy content above the anchor finishing its sizing during initialization. Setup now realigns after globe initialization before asserting reveal. A screenshot helper that initially relied only on the URL hash also timed out before initialization; explicit anchor alignment resolved its setup. Shared startup/hash/magnet timing was not changed in this task.
 

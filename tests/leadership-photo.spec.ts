@@ -27,7 +27,7 @@ test('expanded print writes once, remembers a local heart and adapts to resizing
     }
     await expect(print).toBeInViewport({ratio:.99});
   };
-  const heart = card.getByRole('button', {name:'Like Behind the scenes'});
+  const heart = card.getByRole('button', {name:'Like 10 years together'});
   const section = page.locator('#leadership');
   const capture = async (name: string) => {
     await page.screenshot({path:info.outputPath(name + '.png'), scale:'css'});
@@ -38,7 +38,7 @@ test('expanded print writes once, remembers a local heart and adapts to resizing
     await section.evaluate(el => el.scrollIntoView({behavior:'instant'}));
     await expect(globe).toHaveAttribute('data-rotation', /,/, {timeout: 60000});
     await section.evaluate(el => el.scrollIntoView({behavior:'instant'}));
-    await page.locator('[data-photo-id="costume-photo"]').evaluate((el: HTMLButtonElement) => el.click());
+    await page.locator('[data-photo-id="leadership-temasek-friends"]').evaluate((el: HTMLButtonElement) => el.click());
     await expect(globe).toHaveAttribute('data-photo-phase', 'open');
     await expect(card).toBeVisible();
   };
@@ -47,6 +47,9 @@ test('expanded print writes once, remembers a local heart and adapts to resizing
   await open();
   await capture('enter');
   const ink = section.locator('.lg-lettering path');
+  // The "10" in "10 years together" should write and rewind with the letters.
+  await expect(section.locator('.lg-lettering text')).toHaveCount(0);
+  await expect(section.locator('.lg-lettering > g:nth-child(-n+2) > path')).toHaveCount(2);
   await expect(ink.last()).toHaveCSS('stroke-dashoffset', '0px');
   await expect(card).toContainText('0 likes');
   await capture('written');
@@ -93,13 +96,24 @@ test('expanded print writes once, remembers a local heart and adapts to resizing
   await capture('reduced');
   await heart.click();
   await expect(card).toContainText('0 likes');
-  for (const [width, height] of isMobile ? [[375,812],[320,568],[812,375]] : [[640,800],[599,900],[600,1200],[768,900],[1280,720]]) {
+  for (const [width, height] of isMobile ? [[375,812],[320,568],[812,375]] : [[640,800],[599,900],[600,1200],[768,900],[880,900],[1280,720],[1440,900],[1920,1080]]) {
     await page.setViewportSize({width,height});
     await section.evaluate(el => el.scrollIntoView({behavior:'instant'}));
     await page.waitForTimeout(600);
     await section.evaluate(el => el.scrollIntoView({behavior:'instant'}));
     await capture('reduced-' + width);
     await checkPlacement();
+    if (width === 320 || width === 880 || width >= 1440) {
+      const [box, body, title] = await card.evaluate(el => [
+        el.getBoundingClientRect().width,
+        parseFloat(getComputedStyle(el.querySelector('p')!).fontSize),
+        parseFloat(getComputedStyle(el.querySelector('h3')!).fontSize),
+      ]);
+      const scale = width === 320 ? 1 : width === 880 ? 1.15 : 1.3;
+      expect(box).toBeCloseTo(width === 320 ? 208 : width === 880 ? 286 : 364, 1);
+      expect(body).toBeCloseTo(12 * scale, 1);
+      expect(title).toBeCloseTo(12.5 * scale, 1);
+    }
     for (const item of [card, heart, section.locator('.lg-lettering')]) {
       await expect(item).toBeInViewport({ratio:.99});
     }

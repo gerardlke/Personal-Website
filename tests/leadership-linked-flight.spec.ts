@@ -223,8 +223,8 @@ test.describe('linked aircraft', () => {
     await expect(page.locator('.lg-trail')).toBeHidden();
     const elapsed = await globe.getAttribute('data-flight-elapsed');
     await advance(page, 30000); await expect(globe).toHaveAttribute('data-flight-elapsed', elapsed!);
-    await page.locator('[data-photo-id="shared-moment"]').click(); await page.clock.runFor(2000);
-    await expect(page.locator('.lg-sign')).toContainText('A shared moment');
+    await page.locator('[data-photo-id="leadership-temasek"]').click(); await page.clock.runFor(2000);
+    await expect(page.locator('.lg-sign')).toContainText('The team');
 
   });
 

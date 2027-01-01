@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { leadershipPhotos } from '../src/leadershipGlobeContent';
 
@@ -49,7 +50,7 @@ test('a canvas photo enters inspection, stays on the visible hemisphere, and clo
   const box = (await globe.boundingBox())!, [cx, cy, r] = bounds;
   const print = await firstPhotoCenter(globe);
   await page.mouse.click(box.x + print.x, box.y + print.y);
-  await expect(page.locator('.lg-sign')).toContainText('A shared moment');
+  await expect(page.locator('.lg-sign')).toContainText('The team');
   await expect(globe).toHaveAttribute('data-state', 'active');
   await expect(globe).toHaveAttribute('data-framing', '1.000');
   const activeBounds = (await globe.getAttribute('data-globe-bounds'))!.split(',').map(Number);
@@ -99,7 +100,7 @@ test('station locks survive photo inspection until direct exploration releases t
   const globe = page.locator('.lg-canvas'), trail = page.locator('.lg-trail');
   await page.getByRole('button', { name: 'Catholic High', exact: true }).click();
   await expect(trail).toHaveAttribute('data-destination', 'catholic-high');
-  const photo = page.locator('[data-photo-id="eunoia-team"]');
+  const photo = page.locator('[data-photo-id="leadership-eunoia"]');
   await photo.focus(); // Preview rotates the globe, but has not chosen a photo.
   await expect(trail).toHaveAttribute('data-destination', 'catholic-high');
   await photo.press('Enter');
@@ -134,7 +135,7 @@ test('globe keeps its pose through native section scrolling and fits both framin
   for (const size of [{ width: 320, height: 640 }, { width: 375, height: 812 }, { width: 768, height: 900 }, { width: 1440, height: 600 }, { width: 1920, height: 1080 }]) {
     await page.setViewportSize(size);
     await page.locator('#leadership').evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    await page.locator('[data-photo-id="shared-moment"]').focus(); await page.keyboard.press('Enter');
+    await page.locator('[data-photo-id="leadership-temasek"]').focus(); await page.keyboard.press('Enter');
     await expect(globe).toHaveAttribute('data-framing', '1.000');
     const [cx, cy, r] = (await globe.getAttribute('data-globe-bounds'))!.split(',').map(Number);
     expect(cy - r * 1.075).toBeGreaterThanOrEqual(-1);
@@ -149,9 +150,28 @@ test('every photograph remains keyboard reachable, rapid selections settle and s
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.evaluate(() => { localStorage.setItem('globe-marker', 'keep'); sessionStorage.setItem('globe-marker', 'keep'); });
   await expect(page.locator('[data-photo-id]')).toHaveCount(leadershipPhotos.length);
-  for (const id of ['shared-moment', 'temasek-team', 'future-moment']) {
+  for (const { id, image, title, aspectRatio, takenOn } of leadershipPhotos) {
     const photo = page.locator(`[data-photo-id="${id}"]`); await photo.focus(); await photo.press('Enter');
-    await expect(page.locator('.lg-sign')).toContainText(leadershipPhotos.find(photo => photo.id === id)!.title);
+    await expect(page.locator('.lg-sign')).toContainText(title);
+    await expect(page.locator('.lg-print-hit')).toHaveCSS('user-select', 'none');
+    const date = page.locator('.lg-comment time');
+    if (takenOn) {
+      await expect(date).toHaveAttribute('datetime', takenOn);
+      await expect(date).not.toHaveAttribute('title');
+    } else await expect(date).toHaveCount(0);
+    if (image) {
+      const thumbnail = photo.locator('img');
+      const url = await thumbnail.evaluate(img => img.src);
+      const response = await page.request.get(url);
+      expect(response.ok()).toBeTruthy();
+      const file = await readFile('src/assets/leadership/' + image);
+      expect((await response.body()).equals(file), image).toBe(true);
+      const ratio = await thumbnail.evaluate(async img => {
+        await img.decode();
+        return img.naturalWidth / img.naturalHeight;
+      });
+      expect(ratio).toBeCloseTo(aspectRatio, 2);
+    }
     await page.keyboard.press('Escape'); await expect(photo).toBeFocused();
   }
   expect(await page.evaluate(() => [localStorage.getItem('globe-marker'), sessionStorage.getItem('globe-marker')])).toEqual(['keep', 'keep']);
@@ -220,7 +240,7 @@ test('reduced motion and resizing preserve inspection and ordinary section exits
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const globe = page.locator('.lg-canvas'); await globe.focus(); await globe.press('ArrowDown');
   await expect(globe).toHaveAttribute('data-rotation', '0.0000,0.0900');
-  await page.locator('[data-photo-id="team-photo"]').focus(); await page.keyboard.press('Enter');
+  await page.locator('[data-photo-id="leadership-temasek-photobooth"]').focus(); await page.keyboard.press('Enter');
   await expect(globe).toHaveAttribute('data-framing', '1.000');
   await page.setViewportSize({ width: 768, height: 900 }); await page.waitForTimeout(200);
   await expect(globe).toHaveAttribute('data-state', 'active'); await expect(page.locator('.lg-sign')).toBeVisible();
@@ -231,10 +251,28 @@ test('reduced motion and resizing preserve inspection and ordinary section exits
 });
 
 test('failed images retain descriptions and unavailable WebGL retains every photograph', async ({ page }) => {
-  await page.route('**/649715404.jpg', route => route.abort());
-  await page.reload(); await page.locator('#leadership').scrollIntoViewIfNeeded();
-  const photo = page.locator('[data-photo-id="shared-moment"]'); await photo.focus(); await expect(photo).toContainText('Image unavailable');
-  await photo.press('Enter'); await expect(page.locator('.lg-sign')).toContainText('Add the occasion, date'); await page.keyboard.press('Escape');
+  const photo = page.locator('[data-photo-id="leadership-temasek"]');
+  const imageURL = await photo.locator('img').evaluate(img => img.src);
+  await page.route(imageURL, route => route.abort());
+  // Make the early selection deterministic even on a fast local connection.
+  let releaseScene!: () => void;
+  const loaded = new Promise<void>(resolve => { releaseScene = resolve; });
+  await page.route(/\/leadershipGlobeScene[.-]/, async route => {
+    await loaded;
+    await route.continue();
+  }, { times: 1 });
+  try {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('#leadership').scrollIntoViewIfNeeded();
+    await photo.focus(); await expect(photo).toContainText('Image unavailable');
+    await photo.press('Enter');
+    await expect(photo).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.lg-loading')).toBeAttached();
+  } finally {
+    releaseScene();
+  }
+  await expect(page.locator('.lg-sign')).toContainText(leadershipPhotos[0].description);
+  await page.keyboard.press('Escape');
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args: Parameters<typeof original>) {
@@ -244,7 +282,8 @@ test('failed images retain descriptions and unavailable WebGL retains every phot
   await page.reload(); await page.locator('#leadership').scrollIntoViewIfNeeded();
   await expect(page.locator('.lg-browser')).toContainText('The 3D globe is unavailable');
   await expect(page.locator('[data-photo-id]')).toHaveCount(leadershipPhotos.length);
-  await page.locator('[data-photo-id="shared-moment"]').click(); await expect(page.locator('.lg-sign')).toContainText('A shared moment');
+  await photo.click(); await expect(page.locator('.lg-sign')).toContainText(leadershipPhotos[0].title);
+  await expect(page.locator('.lg-sign-image')).toHaveCSS('user-select', 'none');
   await expect(page.locator('.lg-sign .lg-empty-print')).toContainText('Image unavailable');
 });
 

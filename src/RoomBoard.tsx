@@ -1,6 +1,5 @@
 ﻿import { useRef } from 'react';
-import { asset } from './assets';
-import { leadershipPhotos } from './leadershipGlobeContent';
+import { leadershipPhotos } from './leadershipPhotos';
 import { PhotoLettering } from './PhotoLettering';
 
 const poses = [
@@ -31,7 +30,7 @@ export function RoomBoard({focus,onFocus}:{focus:BoardFocus|null;onFocus:(focus:
      aria-label={'Zoom polaroid '+(i+1)+': '+photo.title}
      onClick={()=>{if(suppressClick.current){suppressClick.current=false;return}onFocus({x,y,selected:i})}}>
      <i className="photo-pin"/>
-     <span className="polaroid-photo" style={{aspectRatio:photo.aspectRatio}}><img src={asset(photo.image!)} alt={photo.alt} draggable={false}/></span>
+     <span className="polaroid-photo" style={{aspectRatio:photo.aspectRatio}}><img src={photo.image!} alt={photo.alt} draggable={false}/></span>
      <PhotoLettering title={photo.title} closing={false} still/>
    </button>
  })}

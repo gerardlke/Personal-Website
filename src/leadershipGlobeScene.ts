@@ -2,9 +2,8 @@ import { cardTiltStep, cardTiltTarget, MAX_CARD_TILT } from './cardTilt';
 import * as THREE from 'three';
 import { createJourneyPlaneModel } from './leadershipPlane';
 import { flightDuration, groundStop, landingDistance, sampleJourney, type LeadershipJourney } from './leadershipJourney';
-import { asset } from './assets';
 import { createGlobeMaterial } from './leadershipGlobeMaterial';
-import { leadershipPhotos } from './leadershipGlobeContent';
+import { leadershipPhotos } from './leadershipPhotos';
 import { createFlightPath } from './leadershipFlightPath';
 import { leadershipSun } from './leadershipSun';
 import { createPlaneSpeechBubble } from './leadershipSpeechBubble';
@@ -170,9 +169,6 @@ export function createLeadershipGlobe(
     lat: number;
     width: number;
     height: number;
-    innerWidth: number;
-    innerHeight: number;
-    aspectRatio: number;
     card: THREE.Group;
     pinGroup: THREE.Group;
     restPos: THREE.Vector3;
@@ -195,10 +191,13 @@ export function createLeadershipGlobe(
     pinStartWorldQuat: THREE.Quaternion;
     pinOutDir: THREE.Vector3;
   };
-  const photoCards = new Map<string, THREE.Group>();
   const photoRigs = new Map<string, PhotoCardRig>();
-  function buildPrintGeometries(width: number, height: number, card: THREE.Group) {
+  // Scale in globe units before curving the paper so it stays on the surface.
+  const printScale = 1.25;
+  const faceOffset = .014 * printScale;
+  function buildPrintGeometries(width: number, height: number, card: THREE.Group, offsetY = 0) {
     const geometry = new THREE.PlaneGeometry(width, height, 16, 12);
+    geometry.translate(0, offsetY, 0);
     const positions = geometry.attributes.position;
     const flat = new Float32Array(positions.array as Float32Array);
     const inverse = card.quaternion.clone().invert(), p = new THREE.Vector3();
@@ -228,8 +227,13 @@ export function createLeadershipGlobe(
   const loader = new THREE.TextureLoader();
   for (const continent of journeyContinents) {
     const entries = leadershipPhotos.filter(p => (p.placementId ?? p.groupId) === continent.id);
+    const offsets = [[-.32, .36], [.30, .08], [-.23, -.35], [.36, -.48], [-.43, -.02], [.10, .61]];
+    // Leave a clear landing area below the tall championship print.
+    if (continent.id === 'catholic-high') {
+      offsets[1] = [.34, .30];
+      offsets[2] = [-.33, -.35];
+    }
     entries.forEach((photo, i) => {
-      const offsets = [[-.32, .36], [.30, .08], [-.23, -.35], [.36, -.48], [-.43, -.02], [.10, .61]];
       const [dx, dy] = offsets[i % offsets.length];
       const card = new THREE.Group();
       card.position.copy(point(continent.lon + dx, continent.lat + dy, 1.065));
@@ -237,16 +241,15 @@ export function createLeadershipGlobe(
       const north = new THREE.Vector3(0, 1, 0).addScaledVector(normal, -normal.y).normalize();
       const east = north.clone().cross(normal).normalize();
       card.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(east, north, normal));
-      const width = photo.image ? .39 : .25, height = width / photo.aspectRatio;
-      card.userData.lon = continent.lon + dx; card.userData.lat = continent.lat + dy;
-      card.userData.width = width + .025; card.userData.height = height + .065;
-      const paperBuilt = buildPrintGeometries(width + .025, height + .065, card);
+      const width = (photo.image ? .39 : .25) * printScale, height = width / photo.aspectRatio;
+      const paperWidth = width + .025 * printScale, paperHeight = height + .065 * printScale;
+      const paperBuilt = buildPrintGeometries(paperWidth, paperHeight, card);
       const paper = new THREE.Mesh(paperBuilt.geometry, new THREE.MeshStandardMaterial({ color: '#fffcf6', emissive: '#fffaf2', emissiveIntensity: .31, roughness: .95, side: THREE.DoubleSide }));
       paper.castShadow = true; paper.receiveShadow = true; paper.userData.photoId = photo.id; card.add(paper); photos.push(paper);
-      const faceBuilt = buildPrintGeometries(width, height, card);
+      const faceBuilt = buildPrintGeometries(width, height, card, faceOffset);
       const face = new THREE.Mesh(faceBuilt.geometry, new THREE.MeshStandardMaterial({ color: photo.image ? '#e0ddd1' : '#c6cbb6', roughness: .87 }));
-      face.position.set(0, .014, .005); face.userData.photoId = photo.id; card.add(face); photos.push(face);
-      if (photo.image) loader.load(asset(photo.image), texture => {
+      face.position.z = .005; face.userData.photoId = photo.id; card.add(face); photos.push(face);
+      if (photo.image) loader.load(photo.image, texture => {
         if (disposed) { texture.dispose(); return; }
         texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 8; textures.push(texture); face.material.map = texture; face.material.color.set('white'); face.material.needsUpdate = true; wake();
       }, undefined, () => { if (!disposed) { face.material.color.set('#b2b8a0'); wake(); } });
@@ -257,24 +260,23 @@ export function createLeadershipGlobe(
         ink.fillText('Photograph', 256, label.height / 2 - 5); ink.fillText('to come', 256, label.height / 2 + 29);
         const texture = new THREE.CanvasTexture(label); texture.colorSpace = THREE.SRGBColorSpace; textures.push(texture); face.material.map = texture; face.material.color.set('white');
       }
-      const pinLocalPos = new THREE.Vector3(0, height / 2 + .014, 0);
+      const pinLocalPos = new THREE.Vector3(0, height / 2 + faceOffset, 1.065)
+        .setLength(1.053);
+      pinLocalPos.z -= 1.065;
       const pinGroup = new THREE.Group();
       pinGroup.position.copy(pinLocalPos);
       const pin = new THREE.Mesh(new THREE.SphereGeometry(.019, 20, 16), new THREE.MeshStandardMaterial({ color: '#954b36', roughness: .26, metalness: .25 }));
       pin.position.set(0, 0, .035); pin.scale.z = .75; pin.castShadow = true; pinGroup.add(pin);
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .03, 8), new THREE.MeshStandardMaterial({ color: '#888b78', metalness: .8, roughness: .3 }));
       stem.rotation.x = Math.PI / 2; stem.position.set(0, 0, .017); pinGroup.add(stem);
-      card.add(pinGroup); world.add(card); photoCards.set(photo.id, card);
+      card.add(pinGroup); world.add(card);
       photoRigs.set(photo.id, {
         id: photo.id,
         continentId: continent.id,
         lon: continent.lon + dx,
         lat: continent.lat + dy,
-        width: width + .025,
-        height: height + .065,
-        innerWidth: width,
-        innerHeight: height,
-        aspectRatio: photo.aspectRatio,
+        width: paperWidth,
+        height: paperHeight,
         card,
         pinGroup,
         restPos: card.position.clone(),
@@ -306,9 +308,9 @@ export function createLeadershipGlobe(
   // Local object transforms are authored once; only the world and aircraft move.
   world.traverse(object => { object.updateMatrix(); object.matrixAutoUpdate = false; });
   world.matrixAutoUpdate = aircraft.matrixAutoUpdate = speechBubble.group.matrixAutoUpdate = true;
-  const landingObstacles = [...photoCards.values()].map(card => ({
-    center: card.position, inverse: card.quaternion.clone().invert(),
-    width: card.userData.width, height: card.userData.height,
+  const landingObstacles = [...photoRigs.values()].map(rig => ({
+    center: rig.restPos, inverse: rig.restQuat.clone().invert(),
+    width: rig.width, height: rig.height,
   }));
   const landingLocal = new THREE.Vector3();
   const landings = journeyContinents.map(continent => {
@@ -484,18 +486,20 @@ export function createLeadershipGlobe(
     const left = measuredTrailRight + (compact ? 10 : 18);
     const top = measuredHeaderBottom + (compact ? -4 : 6);
     const bottom = h - 16;
-    const room = compact ? Math.max(50, layout.activeX - layout.activeRadius * 1.08 - 6 - left) : w - left - 38;
+    const room = compact ? Math.max(50, layout.activeX - layout.activeRadius * 1.08 - 6 - left) : w - left - 18;
     const availableH = Math.max(100, bottom - top);
     const aspect = rig.width / rig.height;
     // Size from the clear space before the globe. Allow the pair to extend over it.
     const span = compact ? w - 60 : Math.max(230, layout.activeX - layout.activeRadius * 1.06 - 16 - left);
     const baseWidth = h < 520 && !compact ? (w - left - 52) / 2 : span;
-    const commentW = THREE.MathUtils.clamp(baseWidth * .8, 200, 280);
+    const progress = THREE.MathUtils.smoothstep(w, 320, 1440);
+    // Preserve the 320px layout and grow to 130% of the former 280px cap.
+    const commentW = THREE.MathUtils.lerp(208, 364, progress);
     const gap = 18;
-    const beside = !compact && room >= Math.min(baseWidth * 1.2, availableH * aspect, 230) + gap + commentW;
+    const beside = !compact && room >= Math.min(baseWidth * 1.2, availableH * aspect, 195) + gap + commentW;
     const maxH = beside ? availableH : Math.max(80, availableH - 125);
     const fitWidth = Math.min(1.2 * Math.min(480, baseWidth), beside ? room - gap - commentW : room, maxH * aspect);
-    const photoW = fitWidth * THREE.MathUtils.lerp(.90, .85 * .85, THREE.MathUtils.smoothstep(w, 320, 1440));
+    const photoW = fitWidth * 1.08 * THREE.MathUtils.lerp(.90, .7225, progress);
     const photoH = photoW / aspect;
     const cx = left + (beside ? photoW : room) / 2;
     const cy = compact ? layout.activeY : top + (maxH - photoH) * .35 + photoH / 2;
@@ -541,7 +545,7 @@ export function createLeadershipGlobe(
       style.setProperty('--lg-print-height', currentPrint.photoH + 'px');
       style.setProperty('--lg-note-height', Math.max(110, (bottom - commentY) * (1 - currentPrint.shift / 50)) + 'px');
       style.setProperty('--lg-ink-width', photoW * .9 + 'px');
-      style.setProperty('--lg-ink-height', photoW * .042 / rig.width + 'px');
+      style.setProperty('--lg-ink-height', photoW * .042 * printScale / rig.width + 'px');
       printChanged = true;
       renderDirty = true;
     }
@@ -555,7 +559,7 @@ export function createLeadershipGlobe(
   let inkTransform = '';
   function alignInk(rig: PhotoCardRig) {
     const m = rig.card.matrix.elements;
-    const y = -rig.height / 2 + .02325;
+    const y = -rig.height / 2 + .02325 * printScale;
     const xPx = currentCenterX + (m[12] + m[4] * y) * currentViewRadius;
     const yPx = currentCenterY - (m[13] + m[5] * y) * currentViewRadius;
     const scale = currentPrint!.photoW / currentViewRadius / rig.width;
@@ -889,14 +893,14 @@ export function createLeadershipGlobe(
     wake();
   }
   function aimPhoto(id: string, active: boolean) {
-    const card = photoCards.get(id); if (!card) return;
+    const rig = photoRigs.get(id); if (!rig) return;
     // Center the selected print in the visible left hemisphere, clear of the cut edge.
     const frameX = active ? layout.activeX : layout.restingX;
     const radius = active ? layout.activeRadius : layout.radius;
     const safeAngle = Math.asin(THREE.MathUtils.clamp((host.clientWidth - radius * .25 - 24 - frameX) / (radius * 1.053), -.90, .90));
     const angle = active ? Math.min(-.55, safeAngle) : -.12;
     const visibleAngle = Math.min(angle, safeAngle);
-    aim(-card.userData.lon + visibleAngle - (active ? 0 : layout.overviewYaw), Math.atan2(Math.sin(card.userData.lat), Math.cos(card.userData.lat) * Math.cos(visibleAngle)));
+    aim(-rig.lon + visibleAngle - (active ? 0 : layout.overviewYaw), Math.atan2(Math.sin(rig.lat), Math.cos(rig.lat) * Math.cos(visibleAngle)));
   }
   function planLayout() {
     const w = host.clientWidth, h = host.clientHeight;

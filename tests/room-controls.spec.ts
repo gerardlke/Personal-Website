@@ -145,7 +145,7 @@ test('persistent object surfaces fit at all breakpoints', async ({ page }, info)
         await expect(room.locator('.travel-album h2')).toHaveText('Japan');
       }
       if (id === 'leadership') {
-        await room.getByRole('button', {name:'Zoom polaroid 1: A shared moment',exact:true}).click();
+        await room.getByRole('button', {name:'Zoom polaroid 1: The team',exact:true}).click();
         await expect(room.locator('.polaroid-caption')).toBeVisible();
         const before = await room.locator('.room-pinboard').boundingBox();
         await room.locator('.room-pinboard').focus();

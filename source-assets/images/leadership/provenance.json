@@ -6,19 +6,19 @@
       "original": "649715404.JPG",
       "width": 4000,
       "height": 2666,
-      "display": "../../../public/assets/images/leadership/display/649715404.jpg"
+      "display": "display/649715404.jpg"
     },
     {
       "original": "IMG_1240.jpg",
       "width": 4610,
       "height": 2676,
-      "display": "../../../public/assets/images/leadership/display/IMG_1240.jpg"
+      "display": "display/IMG_1240.jpg"
     },
     {
       "original": "studio session dnd-294.jpg",
       "width": 6048,
       "height": 4024,
-      "display": "../../../public/assets/images/leadership/display/studio session dnd-294.jpg"
+      "display": "display/studio session dnd-294.jpg"
     }
   ]
 }

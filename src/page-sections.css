@@ -641,6 +641,7 @@ html[data-toy-held=true], html[data-toy-held=true] * { cursor: grabbing !importa
   .work-graph li .work-print:hover { transform: perspective(560px) var(--tilt, rotateX(0deg)) scale(1.04); }
 }
 .work-print img { display: block; width: 100%; height: auto; aspect-ratio: auto 1.42; max-height: 190px; object-fit: contain; }
+.work-print[data-portrait="false"]:has(.work-sample) img { aspect-ratio: 1.5; }
 .work-sample {
   position: absolute;
   top: clamp(5px, 1.6cqi, 8px);

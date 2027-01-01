@@ -155,7 +155,7 @@ test('room stories, PDF download, reduced motion and existing analytics', async 
   await room.locator('[data-item="leadership"]').click();
   await expect(room.locator('.room-pinboard')).toBeFocused();
   await expect(room.locator('.room-polaroid')).toHaveCount(3);
-  await room.getByRole('button', {name:'Zoom polaroid 1: A shared moment', exact:true}).click();
+  await room.getByRole('button', {name:'Zoom polaroid 1: The team', exact:true}).click();
   await expect(room.locator('.polaroid-caption')).toBeVisible();
   await room.getByRole('button', {name:'Show entire corkboard'}).click();
   await page.screenshot({scale:'css',path:`.impeccable/review/3d-${info.project.name}-leadership.png`});

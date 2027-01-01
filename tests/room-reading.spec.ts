@@ -15,8 +15,15 @@ test('document framing, sharp PDF and physical corkboard zoom', async ({page})=>
  expect(paper!.y+paper!.height).toBeLessThan(stage!.y+stage!.height);
  await room.locator('[data-item=leadership]').click();
  const board=room.locator('.room-pinboard');
+ const prints=board.locator('.room-polaroid img');
+ await expect(prints).toHaveCount(3);
+ for (const [index, image] of (await prints.all()).entries()) {
+   await image.evaluate(async (img:HTMLImageElement)=>img.decode());
+   const source=await page.locator('[data-photo-id] img').nth(index).getAttribute('src');
+   await expect(image).toHaveAttribute('src',source!);
+ }
  const before=(await board.boundingBox())!;
- await room.getByRole('button',{name:'Zoom polaroid 3: Behind the scenes',exact:true}).click();
+ await room.getByRole('button',{name:'Zoom polaroid 3: 10 years together',exact:true}).click();
  await expect.poll(async()=>(await board.boundingBox())!.width).toBeGreaterThan(before.width*1.5);
  expect(await room.locator('.polaroid-wall').evaluate(el=>getComputedStyle(el).transform)).toBe('none');
  await board.focus();await page.keyboard.press('ArrowRight');

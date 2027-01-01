@@ -34,7 +34,7 @@ test('spacious windows keep the globe near the words and balance panoramic space
     await page.screenshot({ path: info.outputPath(`leadership-spacing-${width}x${height}.png`), scale: 'css' });
   }
   expect(typeSizes[1]).toBeGreaterThan(typeSizes[0]);
-  await page.locator('[data-photo-id="shared-moment"]').evaluate((el: HTMLButtonElement) => el.click());
+  await page.locator('[data-photo-id="leadership-temasek"]').evaluate((el: HTMLButtonElement) => el.click());
   await expect(page.locator('.lg-canvas')).toHaveAttribute('data-framing', '1.000');
   await expect(page.getByRole('button', { name: 'Close photograph' })).toBeVisible();
   await page.keyboard.press('Escape');
@@ -80,7 +80,7 @@ test('heading, inspection sign, responsive aircraft and clock lighting remain co
     await expect(page.locator('.lg-fun-fact')).toHaveCount(0);
     aircraftSizes.push((await page.locator('.lg-plane').first().boundingBox())!.width);
     await page.screenshot({ path: info.outputPath(`leadership-${width}x${height}-noon.png`), scale: 'css', timeout: 60000 });
-    await page.locator('[data-photo-id="shared-moment"]').evaluate((el: HTMLButtonElement) => el.click());
+    await page.locator('[data-photo-id="leadership-temasek"]').evaluate((el: HTMLButtonElement) => el.click());
     await expect(page.locator('.lg-canvas')).toHaveAttribute('data-framing', '1.000');
     const sign = (await page.locator('.lg-sign').boundingBox())!;
     expect(sign.y).toBeGreaterThan(Math.max(heading.y + heading.height, tagline.y + tagline.height));

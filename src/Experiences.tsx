@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState, useId } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, Github, Linkedin, Mail, Image as ImageIcon, LockKeyhole, Terminal } from 'lucide-react';
 import { profile, skillGroups, contacts, experience, plainSummary, projects, type WorkPhoto } from './content';
 import { asset } from './assets';
+import { leadershipPhotos } from './leadershipPhotos';
 import { PhotoLettering } from './PhotoLettering';
 import { cardTiltTarget } from './cardTilt';
 import { ContactBusinessCard } from './ContactBusinessCard';
@@ -140,6 +141,7 @@ function WorkPrint({ photo }: { photo: WorkPhoto }) {
   const folder = './assets/experiences/' + photo.folder + '/';
   const { caption, alt } = printNotes[folder + 'print.json'];
   const image = Object.entries(printImages).find(([path]) => path.startsWith(folder))?.[1];
+  const placeholder = leadershipPhotos.find(entry => entry.id === photo.placeholderId)?.image ?? asset('assets/gerard.jpg');
   const [ratio, setRatio] = useState(1.42);
   const [failed, setFailed] = useState(false);
   return <figure className="work-print" data-portrait={ratio < 1}
@@ -152,7 +154,7 @@ function WorkPrint({ photo }: { photo: WorkPhoto }) {
     }}
     onPointerLeave={event => event.currentTarget.style.removeProperty('--tilt')}>
     {!failed
-      ? <img src={image ?? asset(photo.placeholder)} alt={image ? alt || caption : ''} decoding="async" loading="lazy"
+      ? <img src={image ?? placeholder} alt={image ? alt || caption : ''} decoding="async" loading="lazy"
           onLoad={({ currentTarget }) => setRatio(currentTarget.naturalWidth / currentTarget.naturalHeight)}
           onError={() => setFailed(true)}/>
       : <div className="work-empty"><ImageIcon aria-hidden="true" size={23} strokeWidth={1.4}/>Photo to come</div>}

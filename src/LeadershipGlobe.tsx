@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Heart } from 'lucide-react';
 import { asset } from './assets';
-import { leadershipPhotos, type LeadershipPhoto } from './leadershipGlobeContent';
+import type { LeadershipPhoto } from './leadershipGlobeContent';
+import { leadershipPhotos } from './leadershipPhotos';
 import type { createLeadershipGlobe } from './leadershipGlobeScene';
 import { createLeadershipJourney } from './leadershipJourney';
 import { LeadershipTrail } from './LeadershipTrail';
@@ -12,7 +13,7 @@ function PrintImage({ photo }: { photo: LeadershipPhoto }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [photo.image]);
   return photo.image && !failed
-    ? <img src={asset(photo.image)} alt={photo.alt ?? photo.title} draggable={false} onError={() => setFailed(true)}/>
+    ? <img src={photo.image} alt={photo.alt ?? photo.title} draggable={false} onError={() => setFailed(true)}/>
     : <span className="lg-empty-print">{failed ? 'Image unavailable. Story still available.' : 'Photograph to come'}</span>;
 }
 
@@ -33,7 +34,7 @@ function PhotoComment({ photo, closing, fallback, close, tilt }: {
   const [liked, setLiked] = useState(() => {
     try { return localStorage.getItem(key) === '1'; } catch { return false; }
   });
-  const date = photo.takenOn ? new Date(photo.takenOn + 'T12:00:00') : new Date();
+  const date = photo.takenOn ? new Date(photo.takenOn + 'T00:00:00Z') : null;
   useEffect(() => { closeButton.current?.focus({ preventScroll: true }); }, []);
   const lettering = <PhotoLettering title={photo.title} closing={closing}/>;
   const print = <button ref={closeButton} type="button" className={fallback ? 'lg-sign-image' : 'lg-print-hit'}
@@ -53,9 +54,10 @@ function PhotoComment({ photo, closing, fallback, close, tilt }: {
         <img className="lg-avatar" src={asset('assets/gerard-440.jpg')} alt="" draggable={false}/>
         <div className="lg-comment-head">
           <h3 id="lg-photo-title">{photo.title}</h3>
-          <time dateTime={photo.takenOn} title={photo.takenOn ? 'Photo date' : 'Today shown until the photo date is supplied'}>
-            {date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
-          </time>
+          {date && Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === photo.takenOn &&
+            <time dateTime={photo.takenOn}>
+              {date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}
+            </time>}
         </div>
         <button type="button" className="lg-like" aria-label={'Like ' + photo.title} aria-pressed={liked}
           onClick={event => {
@@ -80,6 +82,7 @@ export function LeadershipGlobe() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const controller = useRef<ReturnType<typeof createLeadershipGlobe>>(null);
+  const pendingPhoto = useRef<string | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const returnFocus = useRef<HTMLElement | null>(null), closeTimer = useRef(0);
   const taglineTimer = useRef(0), hasRevealedTagline = useRef(false);
@@ -99,10 +102,13 @@ export function LeadershipGlobe() {
     clearTimeout(closeTimer.current); returnFocus.current = trigger;
     const wasSelected = selected !== null && !closing;
     journey.request(photo.placementId ?? photo.groupId);
-    setExpandedId(null); setClosing(false); setSelected(photo); controller.current?.inspect(photo.id);
+    setExpandedId(null); setClosing(false); setSelected(photo);
+    if (controller.current) controller.current.inspect(photo.id);
+    else pendingPhoto.current = photo.id;
     if (!wasSelected && hasRevealedTagline.current) triggerTagline('exit', 160);
   }
   function close(restore = true) {
+    pendingPhoto.current = null;
     controller.current?.inspect(null); setClosing(true); clearTimeout(closeTimer.current);
     hasRevealedTagline.current = true;
     triggerTagline('enter', 0);
@@ -133,6 +139,9 @@ export function LeadershipGlobe() {
         controller.current = createLeadershipGlobe(host.current!, id => {
           const photo = leadershipPhotos.find(photo => photo.id === id); if (photo) open(photo, host.current);
         }, () => { if (alive) setFallback(true); }, journey, setExpandedId);
+        // Keyboard access is available before the lazy scene has finished loading.
+        if (pendingPhoto.current) controller.current?.inspect(pendingPhoto.current);
+        pendingPhoto.current = null;
         setReady(true);
       }).catch(() => { if (alive) { setFallback(true); setReady(true); } });
     }, { rootMargin: '200px' });
